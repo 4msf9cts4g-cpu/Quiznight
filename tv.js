@@ -1,0 +1,240 @@
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const L = ['A', 'B', 'C', 'D'];
+let S = null, off = 0, info = null, rounds = 6, lvl = 'locker', lastKey = '', lastTick = -1;
+
+// ---------- Ton ----------
+let AC = null;
+function unlock() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }
+function beep(f, d = 0.12, type = 'sine', v = 0.15) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.value = v;
+  o.connect(g); g.connect(AC.destination);
+  g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
+  o.start(); o.stop(AC.currentTime + d);
+}
+const jingle = () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .18, 'triangle'), i * 110));
+document.addEventListener('pointerdown', unlock);
+document.addEventListener('keydown', unlock);
+
+// ---------- Zeichnen ----------
+const cv = document.createElement('canvas');
+cv.width = cv.height = 1000;
+const ctx = cv.getContext('2d');
+const strokes = [];
+function drawSeg(s) {
+  if (!s.p || s.p.length < 1) return;
+  ctx.strokeStyle = s.c; ctx.lineWidth = s.w * 1000; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(s.p[0][0] * 1000, s.p[0][1] * 1000);
+  if (s.p.length === 1) ctx.lineTo(s.p[0][0] * 1000 + .1, s.p[0][1] * 1000);
+  for (const [x, y] of s.p.slice(1)) ctx.lineTo(x * 1000, y * 1000);
+  ctx.stroke();
+}
+function redraw() { ctx.clearRect(0, 0, 1000, 1000); strokes.forEach(drawSeg); }
+
+// ---------- Verbindung ----------
+function makeQR(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createDataURL(10, 2); }
+const netbar = $('#net');
+const host = QNNet.startHost(d => { info = { url: d.url, room: d.room, qr: makeQR(d.url) }; QN.setJoinUrl(d.url); netbar.textContent = ''; lastKey = ''; render(); }, m => { netbar.textContent = m; });
+const sock = host.tv;
+QN.HUB.add(host.tvSock);
+sock.emit('tv');
+sock.on('strokes', a => { strokes.length = 0; strokes.push(...a); redraw(); });
+sock.on('stroke', s => { strokes.push(s); drawSeg(s); });
+sock.on('state', s => {
+  off = s.now - Date.now();
+  const prev = S; S = s;
+  if (prev && prev.phase !== 'reveal' && s.phase === 'reveal') jingle();
+  if (prev && prev.phase !== s.phase && (s.phase === 'catShow' || s.phase === 'mini' || s.phase === 'card' || s.phase === 'give')) beep(880, .25, 'triangle');
+  if (s.mini && s.mini.type === 'reaktion' && s.mini.step === 'go' && (!prev?.mini || prev.mini.step !== 'go')) beep(1200, .2, 'square', .08);
+  render();
+});
+
+// ---------- Hilfen ----------
+const P = id => S.players.find(p => p.id === id);
+const chip = (p, extra = '') => p ? `<span class="pc ${p.on ? '' : 'off'}" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)}${extra}</span>` : '';
+const left = () => Math.max(0, S.deadline - (Date.now() + off));
+const timerEl = () => `<div class="bar"><i id="tbar"></i></div>`;
+const head = (title, meta = '') => `<div class="head"><div class="disp">${title}</div><div class="meta">${meta}</div><div class="timer" id="tnum"></div></div>`;
+const roundMeta = () => `Runde ${S.round} von ${S.rounds}${S.double ? ' · <b style="color:var(--pink)">Doppelte Punkte</b>' : ''}`;
+const sorted = () => [...S.players].sort((a, b) => b.score - a.score);
+function board(useRg) {
+  const list = sorted(), max = Math.max(1, ...list.map(p => p.score));
+  return `<div class="board">${list.map((p, i) => `<div class="row" style="--c:${p.color}"><div class="n">${i + 1}</div><div class="nm">${esc(p.name)}</div><div class="tr"><i style="width:${Math.max(2, p.score / max * 100)}%"></i></div><div class="sc">${p.score}${useRg && p.rg ? `<small>+${p.rg}</small>` : ''}</div></div>`).join('')}</div>`;
+}
+const ranked = list => `<div class="board">${list.map((e, i) => { const p = P(e.id); return p ? `<div class="row" style="--c:${p.color}"><div class="n">${i + 1}</div><div class="nm">${esc(p.name)}</div><div class="nm" style="font-weight:600">${e.label}</div><div class="sc">+${e.pts}</div></div>` : ''; }).join('')}</div>`;
+const fmt = n => Number(n).toLocaleString('de-DE');
+
+const drinkLine = (dr, n) => { const ids = Array.isArray(dr) ? dr : Object.keys(dr || {}); if (!ids.length) return ''; const amt = n || Object.values(dr)[0]; const all = ids.length >= S.players.filter(p => p.on).length; return `<div class="drink">${all ? 'Alle trinken' : `${ids.map(id => chip(P(id))).join(' ')} ${ids.length === 1 ? 'trinkt' : 'trinken'}`} <b>${amt === 1 ? '1 Schluck' : amt + ' Schlücke'}</b></div>`; };
+
+// ---------- Ansichten ----------
+function vGive() {
+  const g = S.give, from = P(g.from);
+  const al = Object.entries(g.alloc).map(([id, n]) => chip(P(id), ` <b style="color:var(--pink)">${n}</b>`)).join('');
+  return `${head('Schlücke verteilen', roundMeta())}${timerEl()}<div class="center"><p style="font-size:1.6em">${chip(from)} ${esc(g.reason)}</p>
+  <h1 class="big" style="color:var(--pink);font-size:4.2em">${g.n === 1 ? '1 Schluck' : g.n + ' Schlücke'} verteilen</h1>
+  <p style="font-size:1.4em;color:var(--mut)">${g.left > 0 ? `Noch ${g.left} übrig · ${esc(from ? from.name : '')} wählt auf dem Handy` : g.auto ? 'Zeit um, der Zufall hat entschieden.' : 'Prost!'}</p>
+  <div class="answered" style="font-size:1.5em">${al}</div></div>`;
+}
+
+function vCard() {
+  const c = S.card;
+  const txt = esc(c.t).replace(/\{([A-Z])\}/g, (m, k) => { const p = P(c.names[k]); return p ? `<b style="color:${p.color}">${esc(p.name)}</b>` : m; });
+  return `${head('Trinkkarte', roundMeta())}${timerEl()}<div class="center"><span class="tag">Trinkkarte</span><h1 class="mtitle">${esc(c.title)}</h1><p class="mdesc" style="font-size:2.1em;line-height:1.3">${txt}</p></div>`;
+}
+
+function vLobby() {
+  const ps = S.players;
+  return `<div class="lobby"><div><h1>QuizNacht</h1><p class="sub" style="color:var(--pink);font-weight:800;margin-bottom:0">Das Quiz-Trinkspiel</p><p class="sub">Scannt den Code mit der Handykamera und tragt euren Namen ein.</p>
+  <div class="qr">${info ? `<img src="${info.qr}" alt="QR-Code zum Mitspielen">` : '<div style="display:grid;place-items:center;height:100%;color:#333;font-weight:800">Verbinde …</div>'}</div>
+  <div class="url">${info ? `Raumcode <b style="font-size:1.4em;color:var(--gold)">${esc(info.room.toUpperCase())}</b><br><span style="font-size:.8em">${esc(info.url.split('?')[0])}</span>` : 'Raum wird vorbereitet …'}</div></div>
+  <div><h2 style="font-size:2em">${ps.length ? `${ps.length} ${ps.length === 1 ? 'Spieler' : 'Spieler'} dabei` : 'Noch niemand da'}</h2>
+  <div class="plist">${ps.map(p => chip(p, `<button data-kick="${p.id}" aria-label="entfernen">×</button>`)).join('')}</div>
+  <div class="seg"><span>Runden:</span>${[4, 6, 8].map(r => `<button data-r="${r}" aria-pressed="${rounds === r}">${r}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:.7em"><span>Stärke:</span>${[['locker', 'Locker'], ['party', 'Party']].map(([v, l]) => `<button data-l="${v}" aria-pressed="${lvl === v}">${l}</button>`).join('')}</div>
+  <p class="hint">Falsche oder keine Antwort: 1 Schluck. Wer eine Runde oder ein Minispiel gewinnt, verteilt Schlücke per Handy, der Letzte im Minispiel trinkt. Dazwischen gibt es Trinkkarten. Alkoholfrei mitspielen zählt genauso, und Wasser zwischendurch hilft.</p>
+  <button class="go" id="start" ${ps.filter(p => p.on).length < 2 ? 'disabled' : ''}>Spiel starten</button>
+  <p class="hint">Mindestens 2 Spieler. Taste F11 für Vollbild, Leertaste überspringt Wartezeiten.</p></div></div>`;
+}
+
+function vVote() {
+  const cols = ['A', 'B', 'C'];
+  return `${head('QuizNacht', roundMeta())}${timerEl()}<div class="center"><h2 class="big">Wählt eine Kategorie!</h2><p style="font-size:1.4em;color:var(--mut)">Abstimmung auf dem Handy</p>
+  <div class="cats">${S.catOpts.map((c, i) => `<div class="cat ${cols[i]}"><span>${esc(c)}</span><div class="dots">${Object.entries(S.votes).filter(([, v]) => v === i).map(([id]) => { const p = P(id); return p ? `<i style="--c:${p.color}"></i>` : ''; }).join('')}</div></div>`).join('')}</div></div>`;
+}
+
+function vCat() {
+  return `${head('QuizNacht', roundMeta())}<div class="center"><p style="font-size:1.6em;color:var(--mut)">Die Kategorie ist</p><h1 class="big" style="font-size:5em;color:var(--gold)">${esc(S.cat)}</h1>${S.double ? '<span class="tag">Finalrunde: doppelte Punkte</span>' : ''}</div>`;
+}
+
+function vQuestion(rev) {
+  const q = S.q, r = S.results;
+  const opts = q.opts.map((o, i) => {
+    let cls = L[i];
+    if (rev) cls += i === r.correct ? ' yes' : ' no';
+    const who = rev ? Object.entries(r.picks).filter(([, v]) => v === i).map(([id]) => chip(P(id))).join('') : '';
+    return `<div class="opt ${cls}"><b>${L[i]}</b><span>${esc(o)}</span><span class="who">${who}</span></div>`;
+  }).join('');
+  const bottom = rev
+    ? `${drinkLine(r.drink)}<div class="answered">${S.players.filter(p => r.pts[p.id] > 0).sort((a, b) => r.pts[b.id] - r.pts[a.id]).map(p => chip(p, ` <b style="color:var(--mint)">+${r.pts[p.id]}</b>`)).join('') || '<span style="color:var(--mut)">Diesmal hat es niemand gewusst.</span>'}</div>`
+    : `<div class="answered">${S.players.filter(p => p.on).map(p => S.answered.includes(p.id) ? chip(p, ' ✓') : `<span class="pc off" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)}</span>`).join('')}</div>`;
+  return `${head(esc(q.cat), `${roundMeta()} · Frage ${S.qi + 1} von ${S.qn}`)}${rev ? '<div class="bar"></div>' : timerEl()}
+  <div class="center" style="gap:0"><div class="qtext">${esc(q.text)}</div></div>
+  <div class="opts">${opts}</div>${bottom}`;
+}
+
+function vScores() {
+  return `${head('Zwischenstand', roundMeta())}<div class="center">${board(true)}</div>`;
+}
+
+function vFinal() {
+  const s = sorted(), top = s.slice(0, 3);
+  const h = [5.5, 4, 3], cols = ['var(--gold)', '#c9cde8', '#e09a5c'];
+  const order = [1, 0, 2].filter(i => top[i]);
+  return `<div class="center"><h1 class="big" style="color:var(--gold)">Das Siegertreppchen</h1>
+  <div class="podium">${order.map(i => `<div class="pod">${chip(top[i])}<span>${top[i].score} Punkte</span><div class="blk" style="height:${h[i]}em;background:${cols[i]}">${i + 1}</div></div>`).join('')}</div>
+  ${s.length > 3 ? `<div class="board">${s.slice(3).map((p, i) => `<div class="row" style="--c:${p.color}"><div class="n">${i + 4}</div><div class="nm">${esc(p.name)}</div><div></div><div class="sc">${p.score}</div></div>`).join('')}</div>` : ''}
+  <div class="drinkstats">${S.finalDrink ? drinkLine([S.finalDrink.id], S.finalDrink.n).replace('class="drink"', 'class="drink" style="margin:0"') + ' ' : ''}${(() => { const t = [...S.players].sort((a, b) => b.sips - a.sips)[0]; return t && t.sips ? `<div class="drink" style="margin:0;border-color:var(--gold)">Durstigste Kehle: ${chip(t)} <b>${t.sips} Schlücke</b></div>` : ''; })()}</div>
+  <button class="go" id="again">Neues Spiel</button></div>`;
+}
+
+function vMini() {
+  const m = S.mini, t = m.info.n;
+  if (m.step === 'intro') return `${head('Minispiel', roundMeta())}${timerEl()}<div class="center"><span class="tag">Minispiel</span><h1 class="mtitle">${esc(t)}</h1><p class="mdesc">${esc(m.info.d)}</p><p style="color:var(--mut);font-size:1.3em">Schaut gleich auf euer Handy.</p></div>`;
+  if (m.step === 'result') return `${head(esc(t), 'Ergebnis')}<div class="center"><h2 class="big">Zwischenstand</h2>${m.drink && m.drink.losers.length ? drinkLine(m.drink.losers, m.drink.n) : ''}${board(true)}</div>`;
+
+  if (m.type === 'schaetzen') {
+    if (m.step === 'input') return `${head(esc(t), `Frage ${m.idx + 1} von 3`)}${timerEl()}<div class="center"><div class="qtext">${esc(m.q)}</div><p style="font-size:1.4em;color:var(--mut)">Antwort ${m.unit ? `in ${esc(m.unit)} ` : ''}aufs Handy tippen</p><div class="answered">${S.players.filter(p => p.on).map(p => m.guessed.includes(p.id) ? chip(p, ' ✓') : `<span class="pc off" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)}</span>`).join('')}</div></div>`;
+    return `${head(esc(t), `Frage ${m.idx + 1} von 3`)}<div class="center"><div class="qtext" style="font-size:2em">${esc(m.q)}</div><h1 class="big" style="color:var(--mint);font-size:4.5em">${fmt(m.answer)} ${esc(m.unit)}</h1>${m.hint ? `<p style="color:var(--mut)">${esc(m.hint)}</p>` : ''}${ranked(m.list.map(e => ({ ...e, label: `${fmt(e.v)} ${esc(m.unit)}` })))}</div>`;
+  }
+
+  if (m.type === 'tippen') {
+    const max = Math.max(60, ...Object.values(m.taps));
+    const lanes = S.players.filter(p => m.taps[p.id] != null).map(p => `<div class="lane" style="--c:${p.color}"><div style="font-weight:800">${esc(p.name)}</div><div class="trk"><div class="run" style="left:calc(${Math.min(100, m.taps[p.id] / max * 100)}% - ${m.taps[p.id] / max * 2}em)">${esc(p.name[0].toUpperCase())}</div></div><div style="font-weight:800;text-align:right">${m.taps[p.id]}</div></div>`).join('');
+    if (m.step === 'done') return `${head(esc(t), 'Ergebnis')}<div class="center">${ranked(m.list.map(e => ({ ...e, label: `${e.v} Taps` })))}</div>`;
+    return `${head(esc(t), m.step === 'ready' ? 'Gleich geht es los' : 'Tippen, tippen, tippen!')}${timerEl()}<div class="center">${m.step === 'ready' ? '<h1 class="big" style="color:var(--gold)">Finger bereit!</h1>' : ''}<div class="lanes">${lanes}</div></div>`;
+  }
+
+  if (m.type === 'reaktion') {
+    if (m.step === 'done') return `${head(esc(t), 'Ergebnis')}<div class="center">${ranked(m.list.map(e => ({ ...e, label: `${fmt(e.v)} ms gesamt` })))}</div>`;
+    const cls = m.step === 'wait' ? 'wait' : m.step === 'go' ? 'go' : 'neutral';
+    let inner;
+    if (m.step === 'rres') {
+      const list = Object.entries(m.tap).map(([id, v]) => ({ id, ...v })).sort((a, b) => a.ms - b.ms);
+      inner = `<h2 class="big">Runde ${m.r}</h2><div class="board">${list.map((e, i) => { const p = P(e.id); return p ? `<div class="row" style="--c:${p.color}"><div class="n">${i + 1}</div><div class="nm">${esc(p.name)}</div><div class="nm" style="font-weight:600">${e.early ? 'Frühstart!' : e.miss ? 'Verpasst' : ''}</div><div class="sc">${e.early || e.miss ? '+1500' : fmt(e.ms)} ms</div></div>` : ''; }).join('')}</div>`;
+    } else {
+      inner = `<h1 class="big" style="font-size:5em">${m.step === 'wait' ? 'Warten …' : 'JETZT!'}</h1><p style="font-size:1.4em">Runde ${m.r} von 3</p><div class="answered">${Object.keys(m.tap).map(id => chip(P(id), m.tap[id].early ? ' Frühstart' : ' ✓')).join('')}</div>`;
+    }
+    return `${head(esc(t), `Runde ${m.r} von 3`)}<div class="flash ${cls}">${inner}</div>`;
+  }
+
+  if (m.type === 'malen') {
+    const d = P(m.drawer);
+    const right = m.step === 'word'
+      ? `<p style="font-size:1.4em;color:var(--mut)">Gesucht war</p><h1 class="big" style="color:var(--gold)">${esc(m.word)}</h1><div class="answered" style="justify-content:flex-start">${m.guessed.map(id => chip(P(id), ' ✓')).join('') || '<span style="color:var(--mut)">Niemand hat es erraten.</span>'}</div>`
+      : `<p style="font-size:1.4em">${chip(d)} malt</p><div class="blanks">${'_ '.repeat(m.len).trim()}</div><p style="color:var(--mut)">${m.len} Buchstaben · Lösung aufs Handy tippen</p><div class="answered" style="justify-content:flex-start">${m.guessed.map(id => chip(P(id), ' ✓')).join('')}</div><div class="feed">${m.feed.slice().reverse().map(f => { const p = P(f.id); return `<div><b style="color:${p ? p.color : '#fff'}">${esc(p ? p.name : '?')}:</b> ${esc(f.t)}</div>`; }).join('')}</div>`;
+    return `${head(esc(t), `Bild ${m.turn + 1} von ${m.turns}`)}${m.step === 'draw' ? timerEl() : '<div class="bar"></div>'}<div class="draw"><div id="cvslot"></div><div>${right}</div></div>`;
+  }
+  return '';
+}
+
+function key() {
+  if (!S) return '';
+  const m = S.mini;
+  return [S.phase, S.round, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, S.qi, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|');
+}
+
+function render() {
+  if (!S) return;
+  const k = key(), app = $('#app');
+  let h = '';
+  switch (S.phase) {
+    case 'lobby': h = vLobby(); break;
+    case 'vote': h = vVote(); break;
+    case 'catShow': h = vCat(); break;
+    case 'question': h = vQuestion(false); break;
+    case 'reveal': h = vQuestion(true); break;
+    case 'scores': h = vScores(); break;
+    case 'mini': h = vMini(); break;
+    case 'final': h = vFinal(); break;
+    case 'give': h = vGive(); break;
+    case 'card': h = vCard(); break;
+  }
+  app.innerHTML = h;
+  if (k !== lastKey) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); lastKey = k; }
+  const slot = $('#cvslot');
+  if (slot) slot.appendChild(cv);
+  tick();
+}
+
+function tick() {
+  if (S && S.deadline && S.dur) {
+    const l = left(), b = $('#tbar'), n = $('#tnum');
+    if (b) b.style.width = (l / S.dur * 100) + '%';
+    const sec = Math.ceil(l / 1000);
+    if (n) { n.textContent = b ? sec : ''; n.classList.toggle('low', sec <= 5); }
+    if (b && (S.phase === 'question' || (S.mini && ['input', 'draw'].includes(S.mini.step))) && sec <= 5 && sec > 0 && sec !== lastTick) { beep(660, .07, 'square', .05); }
+    lastTick = sec;
+  }
+}
+(function loop() { tick(); requestAnimationFrame(loop); })();
+
+// ---------- Bedienung ----------
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.r) { rounds = +t.dataset.r; render(); }
+  else if (t.dataset.l) { lvl = t.dataset.l; render(); }
+  else if (t.dataset.kick) sock.emit('tv:kick', t.dataset.kick);
+  else if (t.id === 'start') { unlock(); jingle(); sock.emit('tv:start', { rounds, lvl }); }
+  else if (t.id === 'again' || t.id === 'new') sock.emit('tv:new');
+  else if (t.id === 'next') sock.emit('tv:next');
+  else if (t.id === 'fs') { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (err) {} }
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); if (S && S.phase === 'lobby') return; sock.emit('tv:next'); }
+});
+})();
