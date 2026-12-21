@@ -77,7 +77,7 @@ function board(useRg) {
 const ranked = list => `<div class="board">${list.map((e, i) => { const p = P(e.id); return p ? `<div class="row" style="--c:${p.color}"><div class="n">${i + 1}</div><div class="nm">${esc(p.name)}</div><div class="nm" style="font-weight:600">${e.label}</div><div class="sc">+${e.pts}</div></div>` : ''; }).join('')}</div>`;
 const fmt = n => Number(n).toLocaleString('de-DE');
 
-const drinkLine = (dr, n) => { const ids = Array.isArray(dr) ? dr : Object.keys(dr || {}); if (!ids.length) return ''; const amt = n || Object.values(dr)[0]; const all = ids.length >= S.players.filter(p => p.on).length; return `<div class="drink">${all ? 'Alle trinken' : `${ids.map(id => chip(P(id))).join(' ')} ${ids.length === 1 ? 'trinkt' : 'trinken'}`} <b>${amt === 1 ? '1 Schluck' : amt + ' Schlücke'}</b></div>`; };
+const drinkLine = (dr, n) => { const ids = Array.isArray(dr) ? dr : Object.keys(dr || {}); if (!ids.length) return ''; const amt = n || (Array.isArray(dr) ? 2 : Object.values(dr)[0]); const all = ids.length >= S.players.filter(p => p.on).length; return `<div class="drink">${all ? 'Alle trinken' : `${ids.map(id => chip(P(id))).join(' ')} ${ids.length === 1 ? 'trinkt' : 'trinken'}`} <b>${amt === 1 ? '1 Schluck' : amt + ' Schlücke'}</b></div>`; };
 
 // ---------- Ansichten ----------
 function vGive() {
@@ -206,6 +206,45 @@ function vMini() {
     return `${head(esc(t), `Runde ${m.r} von 3`)}<div class="flash ${cls}">${inner}</div>`;
   }
 
+  if (m.type === 'activity') {
+    const pf = P(m.perf), modeN = { panto: 'Pantomime', erkl: 'Erklären', zeich: 'Zeichnen auf Papier' }[m.mode];
+    if (m.step === 'ready') return `${head(esc(t), `Durchgang ${m.turn + 1} von ${m.turns}`)}${timerEl()}<div class="center"><span class="tag">${modeN}</span><h1 class="big">${chip(pf)} ist dran!</h1><p class="mdesc">${m.mode === 'panto' ? 'Nur mit Händen und Füßen, kein Wort, kein Geräusch.' : m.mode === 'erkl' ? 'Erklären, ohne das Wort oder Teile davon zu sagen.' : 'Auf Papier zeichnen, keine Buchstaben oder Zahlen.'}</p><p style="font-size:1.4em;color:var(--mut)">${esc(pf ? pf.name : '')}, nimm dein Handy. Alle anderen raten laut!</p></div>`;
+    if (m.step === 'done') return `${head(esc(t), `Durchgang ${m.turn + 1} von ${m.turns}`)}<div class="center"><h1 class="big" style="color:var(--gold)">${m.ok} erraten</h1><p class="mdesc">${chip(pf)} holt <b style="color:var(--mint)">+${m.pts} Punkte</b></p>${m.sipN ? drinkLine([m.perf], m.sipN) : ''}<p style="color:var(--mut)">${m.skip} übersprungen${m.ok < 2 ? ', weniger als 2 erraten: Strafschlücke' : ''}</p></div>`;
+    return `${head(esc(t) + ' · ' + modeN, chip(pf))}${timerEl()}<div class="center"><h1 class="big" style="font-size:7em;color:var(--gold)">${m.ok}</h1><p class="mdesc">erraten · ${m.skip} übersprungen</p><p style="font-size:1.6em">Ruft laut, was ${esc(pf ? pf.name : '')} meint!</p></div>`;
+  }
+
+  if (m.type === 'wuerfel') {
+    const pips = n => `<span class="die">${'⚀⚁⚂⚃⚄⚅'[n - 1]}</span>`;
+    const rows = S.players.filter(p => m.rolls[p.id] || p.on).map(p => { const d = m.rolls[p.id]; return `<div class="dicerow">${chip(p)}<div>${d ? (m.step === 'res' ? pips(d[0]) + pips(d[1]) + `<b>${d[0] + d[1]}</b>` : '<span style="color:var(--mint);font-weight:800">gewürfelt ✓</span>') : '<span style="color:var(--mut)">wartet …</span>'}</div></div>`; }).join('');
+    const ev = m.step === 'res' ? `<div class="events">${m.events.map(e => `<div class="drink">${e.ids.map(id => chip(P(id))).join(' ')} ${esc(e.t)}</div>`).join('')}</div>` : '';
+    return `${head(esc(t), `Runde ${m.r} von 2`)}${m.step === 'roll' ? timerEl() : '<div class="bar"></div>'}<div class="center">${m.step === 'roll' ? '<h2 class="big">Würfelt auf dem Handy!</h2>' : ''}<div class="dicegrid">${rows}</div>${ev}</div>`;
+  }
+
+  if (m.type === 'ring') {
+    const cp = P(m.cur);
+    const red = m.card && (m.card.s === '♥' || m.card.s === '♦');
+    const lab = m.card ? ({ 11: 'B', 12: 'D', 13: 'K', 14: 'A' }[m.card.v] || m.card.v) : '';
+    const rule = m.rule ? esc(m.rule[1]).replace(/\{A\}/g, `<b style="color:${cp ? cp.color : '#fff'}">${esc(cp ? cp.name : '')}</b>`) : '';
+    return `${head(esc(t), `Karte ${m.idx + 1} von ${m.total} · Könige: ${m.kings}/4`)}${timerEl()}<div class="ringwrap">
+      <div class="bigcard ${m.card ? (red ? 'red' : '') : 'back'}">${m.card ? `<span>${lab}</span><span class="suit">${m.card.s}</span>` : '<span class="suit">?</span>'}</div>
+      <div>${m.step === 'draw' ? `<h1 class="big">${chip(cp)} zieht</h1><p class="mdesc">Karte auf dem Handy ziehen!</p>` : `<span class="tag">${esc(m.rule[0])}</span><p class="mdesc" style="font-size:2.3em;line-height:1.25;margin-top:.5em">${rule}</p>`}</div></div>`;
+  }
+
+  if (m.type === 'hoeher') {
+    const lab = c => ({ 11: 'B', 12: 'D', 13: 'K', 14: 'A' }[c.v] || c.v);
+    const card = (c, cls = '') => `<div class="bigcard ${cls} ${c.s === '♥' || c.s === '♦' ? 'red' : ''}"><span>${lab(c)}</span><span class="suit">${c.s}</span></div>`;
+    if (m.step === 'guess') return `${head(esc(t), `Karte ${m.r} von 5`)}${timerEl()}<div class="ringwrap">${card(m.card)}<div><h1 class="big">Höher oder tiefer?</h1><p class="mdesc">Tippt auf dem Handy. Ass ist die höchste Karte.</p><div class="answered" style="justify-content:flex-start">${S.players.filter(p => p.on).map(p => m.guessed.includes(p.id) ? chip(p, ' ✓') : `<span class="pc off" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)}</span>`).join('')}</div></div></div>`;
+    return `${head(esc(t), `Karte ${m.r} von 5`)}<div class="ringwrap"><div style="display:flex;gap:1em;align-items:center">${card(m.prev, 'small')}<span style="font-size:3em">→</span>${card(m.card)}</div><div><h1 class="big" style="color:var(--gold)">${m.same ? 'Gleich hoch!' : (m.card.v > m.prev.v ? 'Höher!' : 'Tiefer!')}</h1>${m.wrong.length ? drinkLine(m.wrong, m.same ? null : 1) : '<div class="drink">Alle lagen richtig!</div>'}</div></div>`;
+  }
+
+  if (m.type === 'klatsch') {
+    const st = P(m.starter);
+    if (m.step === 'play') return `${head(esc(t), 'Ohne Handy spielen')}${timerEl()}<div class="center"><span class="tag">Gruppenspiel</span><h1 class="mtitle">${esc(m.game.n)}</h1><p class="mdesc" style="font-size:2em;line-height:1.3">${esc(m.game.t)}</p><p style="font-size:1.5em">${chip(st)} fängt an.</p><p style="color:var(--mut);font-size:1.2em">Hat jemand verkackt? Leertaste drücken, dann wird abgestimmt.</p></div>`;
+    if (m.step === 'vote') return `${head(esc(t), 'Abstimmung')}${timerEl()}<div class="center"><h1 class="big">Wer hat verkackt?</h1><p class="mdesc">Stimmt auf dem Handy ab!</p><div class="answered">${S.players.filter(p => p.on).map(p => m.voted.includes(p.id) ? chip(p, ' ✓') : `<span class="pc off" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)}</span>`).join('')}</div></div>`;
+    const list = Object.entries(m.tally || {}).sort((a, b) => b[1] - a[1]);
+    return `${head(esc(t), 'Ergebnis')}<div class="center"><h1 class="big">${esc(m.game.n)}</h1>${m.losers.length ? drinkLine(m.losers, m.n) : '<div class="drink">Keine Stimmen, alle trinken trotzdem einen!</div>'}<div class="answered">${list.map(([id, n]) => chip(P(id), ` <b>${n}</b>`)).join('')}</div></div>`;
+  }
+
   if (m.type === 'malen') {
     const d = P(m.drawer);
     const right = m.step === 'word'
@@ -219,7 +258,7 @@ function vMini() {
 function key() {
   if (!S) return '';
   const m = S.mini;
-  return [S.phase, S.round, S.party && S.party.text, S.party && S.party.step, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, S.qi, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|');
+  return [S.phase, S.round, S.mini && S.mini.idx, S.mini && S.mini.r, S.party && S.party.text, S.party && S.party.step, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, S.qi, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|');
 }
 
 function render() {

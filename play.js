@@ -141,6 +141,45 @@ function vMini(m, p) {
     return `${top()}<button class="react ${m.step === 'wait' ? 'wait' : 'go'}" id="react">${m.step === 'wait' ? 'Warten …' : 'JETZT!'}</button>`;
   }
 
+  const nm = id => { const x = S.players.find(y => y.id === id); return x ? (x.id === me ? 'Du' : esc(x.name)) : ''; };
+  if (m.type === 'activity') {
+    const modeN = { panto: 'Pantomime', erkl: 'Erklären', zeich: 'Zeichnen auf Papier' }[m.mode];
+    const mine = m.perf === me;
+    if (m.step === 'ready') return mine ? wait(`Du bist dran: ${modeN}!`, 'Gleich erscheint dein erster Begriff. Halte das Handy so, dass niemand mitliest.') : wait(`${nm(m.perf)} spielt ${modeN}`, 'Ruft laut, was gemeint ist!');
+    if (m.step === 'run') {
+      if (!mine) return wait(`${nm(m.perf)} spielt ${modeN}`, 'Ruft laut, was gemeint ist!');
+      return `${top()}<p style="text-align:center">${modeN} · ${m.ok} erraten · ${m.skip} übersprungen</p><div class="actword">${esc(secret || '…')}</div><div class="yn" style="margin-top:14px"><button data-act="1" style="background:var(--mint)">Erraten ✓</button><button data-act="0" style="background:var(--pink)">Überspringen (1 Schluck)</button></div>`;
+    }
+    return `${top()}<div class="mid"><h2>${m.ok} erraten</h2><p>Letzter Begriff: ${esc(m.word || '')}</p>${mine && m.sipN ? `<div class="drink">Trink ${sw(m.sipN)}!</div>` : ''}</div>`;
+  }
+  if (m.type === 'wuerfel') {
+    const d = m.rolls[me], face = n => '⚀⚁⚂⚃⚄⚅'[n - 1];
+    if (m.step === 'roll' && !d) return `${top()}<div class="mid"><p>Würfelglück · Runde ${m.r} von 2</p><button class="bigbtn" id="rollbtn" data-roll="1">Würfeln!</button></div>`;
+    const ev = m.step === 'res' ? (m.events || []).filter(e => e.ids.includes(me)).map(e => `<div class="drink">${esc(e.t)}</div>`).join('') : '';
+    return `${top()}<div class="mid">${d ? `<div class="dice">${face(d[0])} ${face(d[1])}</div><h2>${d[0] + d[1]} Augen</h2>` : ''}${m.step === 'roll' ? '<p>Warte auf die anderen …</p>' : ev || '<p>Glück gehabt.</p>'}</div>`;
+  }
+  if (m.type === 'ring') {
+    if (m.step === 'draw') return m.cur === me ? `${top()}<div class="mid"><p>Kartenkreis · Karte ${m.idx + 1} von ${m.total}</p><button class="bigbtn" data-draw="1" style="background:var(--pink);color:#fff">Karte ziehen</button></div>` : wait(`${nm(m.cur)} zieht eine Karte`, 'Schau auf den Fernseher.');
+    const rule = esc(m.rule[1]).replace(/\{A\}/g, nm(m.cur));
+    return `${top()}<div class="mid"><p style="color:var(--pink);font-weight:800">${esc(m.rule[0])}</p><p class="ink" style="font-size:20px">${rule}</p></div>`;
+  }
+  if (m.type === 'hoeher') {
+    const lab = c => ({ 11: 'Bube', 12: 'Dame', 13: 'König', 14: 'Ass' }[c.v] || c.v) + ' ' + c.s;
+    if (m.step === 'guess') {
+      if (m.guessed.includes(me)) return wait('Tipp abgegeben', 'Schau auf den Fernseher.');
+      return `${top()}<div class="mid"><p>Aktuelle Karte: <b style="color:var(--gold)">${lab(m.card)}</b></p><div class="yn"><button data-hl="h" style="background:var(--mint)">▲ Höher</button><button data-hl="t" style="background:var(--pink)">▼ Tiefer</button></div></div>`;
+    }
+    const wrong = (m.wrong || []).includes(me);
+    return `${top()}<div class="mid"><h2>${lab(m.card)}</h2>${wrong ? `<div class="drink">Falsch! Trink ${sw(m.same ? 2 : 1)}.</div>` : '<div class="res ok">Richtig!</div>'}</div>`;
+  }
+  if (m.type === 'klatsch') {
+    if (m.step === 'play') return `${top()}<div class="mid"><p style="color:var(--pink);font-weight:800">Gruppenspiel ohne Handy</p><h2>${esc(m.game.n)}</h2><p class="ink">${esc(m.game.t)}</p><p>${nm(m.starter)} fängt an.</p></div>`;
+    if (m.step === 'vote') {
+      if (m.voted.includes(me)) return wait('Stimme abgegeben', 'Schau auf den Fernseher.');
+      return `${top()}<div class="mid" style="justify-content:flex-start"><h2>Wer hat verkackt?</h2><div class="givegrid">${S.players.filter(x => x.on).map(x => `<button data-kv="${x.id}" style="--c:${x.color}">${x.id === me ? 'Ich' : esc(x.name)}</button>`).join('')}</div></div>`;
+    }
+    return `${top()}<div class="mid"><h2>${esc(m.game.n)}</h2>${(m.losers || []).includes(me) ? `<div class="drink">Verloren! Trink ${sw(m.n)}.</div>` : '<p>Diesmal nicht du.</p>'}</div>`;
+  }
   if (m.type === 'malen') {
     if (m.step === 'word') return wait(`Lösung: ${esc(m.word)}`, m.drawer === me ? `${m.guessed.length} ${m.guessed.length === 1 ? 'Person hat' : 'Leute haben'} dein Bild erraten.` : local.guessed ? `Du hattest es! +${local.guessed}` : 'Nächstes Mal!');
     if (m.drawer === me) {
@@ -160,7 +199,7 @@ function key() {
   if (needName || !me) return 'name';
   if (!S) return 'none';
   const m = S.mini;
-  return [S.phase, S.round, S.party && S.party.text, S.party && S.party.step, S.party && S.party.voted.includes(me), S.teams, myP() && myP().team, S.teams && S.players.map(x => x.team).join(), S.card && S.card.title, S.give && S.give.left, S.give && S.give.alloc[me], S.q && S.q.id, S.qi, S.answered.includes(me), S.votes && S.votes[me], m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn, m && m.guessed && m.guessed.includes(me), m && m.tap && JSON.stringify(m.tap[me] || null), myP() && myP().name].join('|');
+  return [S.phase, S.round, m && m.idx, m && m.r, m && m.rolls && !!m.rolls[me], m && m.guessed && m.guessed.includes && m.guessed.includes(me), m && m.voted && m.voted.includes(me), m && m.ok, m && m.skip, S.party && S.party.text, S.party && S.party.step, S.party && S.party.voted.includes(me), S.teams, myP() && myP().team, S.teams && S.players.map(x => x.team).join(), S.card && S.card.title, S.give && S.give.left, S.give && S.give.alloc[me], S.q && S.q.id, S.qi, S.answered.includes(me), S.votes && S.votes[me], m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn, m && m.guessed && m.guessed.includes(me), m && m.tap && JSON.stringify(m.tap[me] || null), myP() && myP().name].join('|');
 }
 
 let lastGroup = null;
@@ -201,6 +240,11 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.vote != null) { sock.emit('vote', +b.dataset.vote); vib(20); }
   else if (b.dataset.give) { sock.emit('give', b.dataset.give); vib(30); }
+  else if (b.dataset.act != null) { sock.emit('act', b.dataset.act === '1'); vib(30); }
+  else if (b.dataset.roll) { sock.emit('roll'); vib([30, 30, 30]); }
+  else if (b.dataset.draw) { sock.emit('draw'); vib(40); }
+  else if (b.dataset.hl) { sock.emit('hl', b.dataset.hl); vib(30); }
+  else if (b.dataset.kv) { sock.emit('kvote', b.dataset.kv); vib(30); }
   else if (b.dataset.party) { sock.emit('party', b.dataset.party); vib(30); }
   else if (b.dataset.yn != null) { sock.emit('party', b.dataset.yn === '1'); vib(30); }
   else if (b.dataset.team != null) { sock.emit('team', +b.dataset.team); vib(20); }

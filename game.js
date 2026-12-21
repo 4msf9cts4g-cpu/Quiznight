@@ -1,18 +1,19 @@
 // QuizNacht Online: Spiellogik, läuft im Browser am Fernseher.
 // Die Handys verbinden sich per Peer-to-Peer (PeerJS) direkt mit dieser Seite.
 (() => {
-const QPR = 3; // Fragen pro Runde
+const QPR = 2; // Fragen pro Runde
 const SPEED = +(new URLSearchParams(location.search).get('speed')) || 1; // nur zum Testen
 const FRAGEN = window.QN_FRAGEN, SCHAETZ = window.QN_SCHAETZ, WOERTER = window.QN_WOERTER;
 const FRAGEN18 = window.QN_FRAGEN_UE18 || {}, PARTY = window.QN_PARTY || { nie: [], eher: [], nie18: [], eher18: [] };
 const ALLQ = Object.assign({}, FRAGEN, FRAGEN18);
+const MINIDATA = window.QN_MINI || { activity: { panto: ['Pinguin'], erkl: ['Kater'], zeich: ['Haus'] }, gruppenspiele: [], kategorien: ['Biersorten'] };
 const TEAMS = [{ n: 'Team Sekt', c: '#ffc93c' }, { n: 'Team Korn', c: '#4fe3c1' }, { n: 'Team Glühwein', c: '#ff4d8d' }];
 const rhex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 let JOIN_URL = '';
 // Bereits gespielte Fragen, Schätzfragen und Malbegriffe bleiben im Browser gespeichert,
 // damit sie auch nach einem Neuladen oder in der nächsten Partie nicht wiederkommen.
 const MEM = (() => { try { return JSON.parse(localStorage.getItem('qn_used2') || '{}'); } catch (e) { return {}; } })();
-function saveUsed() { try { localStorage.setItem('qn_used2', JSON.stringify({ used: G.used, usedEst: G.usedEst, usedWords: G.usedWords, usedParty: G.usedParty })); } catch (e) {} }
+function saveUsed() { try { localStorage.setItem('qn_used2', JSON.stringify({ used: G.used, usedEst: G.usedEst, usedWords: G.usedWords, usedParty: G.usedParty, usedAct: G.usedAct, usedGroup: G.usedGroup })); } catch (e) {} }
 
 // ---------- Mini-Hub: ersetzt Socket.IO ----------
 class Sock {
@@ -54,10 +55,10 @@ const tokens = {}; // token -> pid
 
 function reset(keepPlayers) {
   const players = keepPlayers && G ? G.players : {};
-  for (const p of Object.values(players)) { p.score = 0; p.gain = 0; p.rg = 0; p.draws = 0; p.sips = 0; p.wrong = 0; }
+  for (const p of Object.values(players)) { p.score = 0; p.gain = 0; p.rg = 0; p.draws = 0; p.acts = 0; p.sips = 0; p.wrong = 0; }
   G = {
     phase: 'lobby', rounds: G ? G.rounds : 6, lvl: G ? G.lvl : 'locker', round: 0, players,
-    teams: G ? G.teams : 0, ue18: G ? G.ue18 : false, party: null, usedParty: G ? G.usedParty : (MEM.usedParty || {}),
+    teams: G ? G.teams : 0, ue18: G ? G.ue18 : false, party: null, usedParty: G ? G.usedParty : (MEM.usedParty || {}), usedAct: G ? G.usedAct : (MEM.usedAct || {}), usedGroup: G ? G.usedGroup : (MEM.usedGroup || []),
     give: null, giveDone: null, card: null, cardBag: [], finalDrink: null,
     cat: null, catOpts: [], votes: {}, usedCats: [],
     q: null, qi: 0, answers: {}, results: null, qStart: 0, double: false,
@@ -201,8 +202,7 @@ function scores() {
 
 function nextAfterRound() {
   if (G.round >= G.rounds) return final();
-  if (G.round % 2 === 1) return miniStart();
-  G.round++; vote();
+  return miniStart();
 }
 
 function teamTotals(key) {
@@ -396,7 +396,12 @@ const MINI_INFO = {
   schaetzen: { n: 'Schätzen', d: 'Drei Schätzfragen. Tippt eure Zahl ins Handy. Wer am nächsten dran ist, holt die meisten Punkte.' },
   tippen: { n: 'Tipp-Rennen', d: 'Zehn Sekunden lang so schnell wie möglich auf den großen Knopf tippen. Eure Figur rennt auf dem Fernseher.' },
   reaktion: { n: 'Reaktion', d: 'Drei Runden. Wird euer Handy grün, sofort tippen! Wer zu früh tippt, bekommt eine Strafzeit.' },
-  malen: { n: 'Montagsmaler', d: 'Einer malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Alle anderen tippen ihre Lösung ein. Schnell sein lohnt sich.' }
+  malen: { n: 'Montagsmaler', d: 'Einer malt auf dem Handy, das Bild erscheint live auf dem Fernseher. Alle anderen tippen ihre Lösung ein. Schnell sein lohnt sich.' },
+  activity: { n: 'Activity', d: 'Einer bekommt Begriffe aufs Handy und muss sie pantomimisch darstellen, erklären oder auf Papier zeichnen. Alle anderen rufen laut. Jeder übersprungene Begriff kostet einen Schluck.' },
+  wuerfel: { n: 'Würfelglück', d: 'Alle würfeln per Handy. Die niedrigste Summe trinkt. Ein Pasch darf verteilen, Doppel-Eins heißt: alle trinken. Zwei Runden.' },
+  ring: { n: 'Kartenkreis', d: 'Reihum zieht jeder per Handy eine Karte. Jede Karte hat eine Trinkregel. Wer den vierten König zieht, leert den Königsbecher.' },
+  hoeher: { n: 'Höher oder tiefer', d: 'Ist die nächste Karte höher oder tiefer? Alle tippen gleichzeitig aufs Handy. Wer falsch liegt, trinkt. Fünf Karten.' },
+  klatsch: { n: 'Gruppenspiel', d: 'Ein klassisches Partyspiel ohne Handy. Danach stimmt ihr per Handy ab, wer verkackt hat. Der Verlierer trinkt ordentlich.' }
 };
 const LADDER = [600, 400, 300, 200, 150];
 
@@ -413,9 +418,10 @@ function award(list, better, ladder = LADDER, rest = 100) {
 }
 
 function miniStart() {
-  if (!G.miniBag.length) G.miniBag = shuffle(Object.keys(MINI_INFO));
+  const forced = new URLSearchParams(location.search).get('minis'); // nur zum Testen
+  if (!G.miniBag.length) G.miniBag = forced ? forced.split(',').reverse() : shuffle(Object.keys(MINI_INFO));
   let t = G.miniBag.pop();
-  if (t === 'malen' && act().length < 2) t = 'tippen';
+  if (['malen', 'ring', 'klatsch', 'activity'].includes(t) && act().length < 2) t = 'tippen';
   for (const p of Object.values(G.players)) p.rg = 0;
   G.mini = { type: t, step: 'intro' };
   G.phase = 'mini';
@@ -458,7 +464,190 @@ function miniResult() {
   bc();
 }
 
+const SUITS = ['♠', '♥', '♦', '♣'];
+const newDeck = () => shuffle(SUITS.flatMap(s => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(v => ({ v, s }))));
+const roll = () => 1 + Math.floor(Math.random() * 6);
+function takeFrom(list, usedArr) {
+  let free = list.filter(x => !usedArr.includes(x));
+  if (!free.length) { usedArr.length = 0; free = list.slice(); }
+  const x = pick(free); usedArr.push(x); saveUsed(); return x;
+}
+function ringRule(card, who, kings) {
+  const v = card.v;
+  if (v === 14) return ['Wasserfall', `{A} fängt an zu trinken, dann reihum alle. Keiner hört auf, bevor die Person vor ihm aufhört.`];
+  if (v === 2) return ['Du', `{A} sucht sich jemanden aus, der ${sw(2)} trinkt.`];
+  if (v === 3) return ['Ich', `{A} trinkt ${sw(2)}.`];
+  if (v === 4) return ['Boden', `Alle berühren sofort den Boden. Wer zuletzt unten ist, trinkt ${sw(1)}.`];
+  if (v === 5) return ['Jungs', `Alle Männer trinken ${sw(1)}.`];
+  if (v === 6) return ['Mädels', `Alle Frauen trinken ${sw(1)}.`];
+  if (v === 7) return ['Himmel', `Alle strecken sofort eine Hand nach oben. Wer zuletzt oben ist, trinkt ${sw(1)}.`];
+  if (v === 8) return ['Trinkbuddy', `{A} wählt einen Trinkbuddy. Bis zum Spielende trinkt der Buddy immer mit, wenn {A} trinkt.`];
+  if (v === 9) return ['Reim', `{A} sagt ein Wort, reihum wird gereimt. Wer keinen Reim findet, trinkt ${sw(2)}.`];
+  if (v === 10) return ['Kategorie', `{A} nennt eine Kategorie, reihum nennt jeder einen Begriff. Wer stockt, trinkt ${sw(2)}.`];
+  if (v === 11) return ['Neue Regel', `{A} stellt eine Regel auf, die bis zum Spielende gilt. Wer sie bricht, trinkt ${sw(1)}.`];
+  if (v === 12) return ['Fragenmeister', `{A} ist Fragenmeister. Wer {A} bis zur nächsten Dame eine Frage beantwortet, trinkt ${sw(1)}.`];
+  return kings >= 4 ? ['Vierter König!', `{A} hat den vierten König gezogen und leert den Königsbecher in der Mitte. Prost!`]
+    : ['König', `{A} schüttet einen Schluck des eigenen Getränks in den Königsbecher in der Mitte. König ${kings} von 4.`];
+}
+
 const MINI = {
+  activity: {
+    start() { const M = G.mini; M.turns = Math.min(2, act().length); M.turn = 0; this.turn(); },
+    turn() {
+      const M = G.mini, c = act();
+      const min = Math.min(...c.map(p => p.acts || 0));
+      const perf = pick(c.filter(p => (p.acts || 0) === min));
+      perf.acts = (perf.acts || 0) + 1;
+      Object.assign(M, { perf: perf.id, mode: pick(['panto', 'erkl', 'zeich']), ok: 0, skip: 0, step: 'ready', word: null });
+      after(8, () => { M.step = 'run'; this.next(); after(60, () => this.end()); bc(); });
+      bc();
+    },
+    next() {
+      const M = G.mini;
+      const used = G.usedAct[M.mode] || (G.usedAct[M.mode] = []);
+      M.word = takeFrom(MINIDATA.activity[M.mode], used);
+      HUB.to('p:' + M.perf).emit('secret', { word: M.word });
+    },
+    hit(pid, ok) {
+      const M = G.mini;
+      if (M.step !== 'run' || pid !== M.perf) return;
+      if (ok) M.ok++; else M.skip++;
+      this.next();
+      bc();
+    },
+    end() {
+      const M = G.mini, p = G.players[M.perf];
+      M.step = 'done';
+      const pts = M.ok * 150;
+      if (p) { p.score += pts; p.rg += pts; }
+      M.pts = pts;
+      M.sipN = M.skip + (M.ok < 2 ? sip(2) : 0);
+      if (M.sipN) drink(M.perf, M.sipN);
+      after(7, () => { M.turn++; if (M.turn < M.turns) this.turn(); else miniResult(); });
+      bc();
+    }
+  },
+
+  wuerfel: {
+    start() { const M = G.mini; M.r = 0; this.round(); },
+    round() { const M = G.mini; M.r++; M.rolls = {}; M.events = []; M.step = 'roll'; after(20, () => this.end()); bc(); },
+    roll(pid) {
+      const M = G.mini;
+      if (M.step !== 'roll' || M.rolls[pid]) return;
+      M.rolls[pid] = [roll(), roll()];
+      if (act().every(p => M.rolls[p.id])) after(1.5, () => this.end());
+      bc();
+    },
+    end() {
+      const M = G.mini;
+      act().forEach(p => { if (!M.rolls[p.id]) M.rolls[p.id] = [roll(), roll()]; });
+      const sums = Object.entries(M.rolls).map(([id, d]) => ({ id, d, s: d[0] + d[1] }));
+      const min = Math.min(...sums.map(x => x.s)), max = Math.max(...sums.map(x => x.s));
+      const ev = [];
+      if (min < max) {
+        const lo = sums.filter(x => x.s === min).map(x => x.id);
+        lo.forEach(id => drink(id, sip(2)));
+        ev.push({ ids: lo, t: `niedrigste Summe, trinkt ${sw(2)}` });
+        sums.filter(x => x.s === max).forEach(x => { const p = G.players[x.id]; if (p) { p.score += 200; p.rg += 200; } });
+        ev.push({ ids: sums.filter(x => x.s === max).map(x => x.id), t: 'höchste Summe, +200 Punkte' });
+      }
+      sums.forEach(x => {
+        if (x.d[0] === 1 && x.d[1] === 1) { act().forEach(p => drink(p.id, sip(1))); ev.push({ ids: [x.id], t: `Doppel-Eins! Alle trinken ${sw(1)}` }); }
+        else if (x.d[0] === 6 && x.d[1] === 6) { act().filter(p => p.id !== x.id).forEach(p => drink(p.id, sip(2))); ev.push({ ids: [x.id], t: `Doppel-Sechs! Alle anderen trinken ${sw(2)}` }); }
+        else if (x.d[0] === x.d[1]) ev.push({ ids: [x.id], t: `Pasch! Verteilt ${sw(x.d[0])}` });
+      });
+      M.events = ev; M.step = 'res';
+      after(9, () => { if (M.r < 2) this.round(); else miniResult(); });
+      bc();
+    }
+  },
+
+  ring: {
+    start() {
+      const M = G.mini;
+      M.deck = newDeck(); M.kings = 0; M.order = shuffle(act().map(p => p.id)); M.idx = 0;
+      M.total = Math.max(4, Math.min(8, M.order.length));
+      this.turn();
+    },
+    turn() {
+      const M = G.mini;
+      M.cur = M.order[M.idx % M.order.length];
+      if (!G.players[M.cur] || !G.players[M.cur].on) { const on = act(); M.cur = on.length ? pick(on).id : M.cur; }
+      M.card = null; M.rule = null; M.step = 'draw';
+      after(15, () => this.draw(M.cur));
+      bc();
+    },
+    draw(pid) {
+      const M = G.mini;
+      if (M.step !== 'draw' || pid !== M.cur) return;
+      M.card = M.deck.pop();
+      if (M.card.v === 13) M.kings++;
+      M.rule = ringRule(M.card, pid, M.kings);
+      if (M.card.v === 3) drink(pid, sip(2));
+      if (M.card.v === 13 && M.kings >= 4) { drink(pid, sip(3)); M.kings = 0; }
+      M.step = 'show';
+      after(25, () => { M.idx++; if (M.idx < M.total) this.turn(); else miniResult(); });
+      bc();
+    }
+  },
+
+  hoeher: {
+    start() { const M = G.mini; M.deck = newDeck(); M.card = M.deck.pop(); M.r = 0; this.ask(); },
+    ask() { const M = G.mini; M.r++; M.guesses = {}; M.prev = null; M.wrong = null; M.step = 'guess'; after(15, () => this.reveal()); bc(); },
+    guess(pid, v) {
+      const M = G.mini;
+      if (M.step !== 'guess' || !['h', 't'].includes(v)) return;
+      M.guesses[pid] = v;
+      if (act().every(p => M.guesses[p.id])) after(1, () => this.reveal());
+      bc();
+    },
+    reveal() {
+      const M = G.mini, next = M.deck.pop();
+      const ok = next.v > M.card.v ? 'h' : next.v < M.card.v ? 't' : 'x';
+      M.wrong = act().filter(p => M.guesses[p.id] !== ok).map(p => p.id);
+      M.wrong.forEach(id => drink(id, ok === 'x' ? sip(2) : sip(1)));
+      act().filter(p => !M.wrong.includes(p.id)).forEach(p => { p.score += 100; p.rg += 100; });
+      M.same = ok === 'x';
+      M.prev = M.card; M.card = next; M.step = 'reveal';
+      after(6, () => { if (M.r < 5) this.ask(); else miniResult(); });
+      bc();
+    }
+  },
+
+  klatsch: {
+    start() {
+      const M = G.mini;
+      const list = MINIDATA.gruppenspiele.length ? MINIDATA.gruppenspiele : [{ n: 'Klatsch-Zählen', t: 'Reihum zählen, bei jeder 7 klatschen.' }];
+      const g = takeFrom(list.map(x => x.n), G.usedGroup);
+      const game = list.find(x => x.n === g);
+      M.game = { n: game.n, t: game.t.replace('{K}', pick(MINIDATA.kategorien || ['Biersorten'])) };
+      M.starter = pick(act()).id;
+      M.step = 'play';
+      after(120, () => this.vote());
+      bc();
+    },
+    vote() { const M = G.mini; M.step = 'vote'; M.votes = {}; after(20, () => this.res()); bc(); },
+    voteFor(pid, t) {
+      const M = G.mini;
+      if (M.step !== 'vote' || !G.players[t]) return;
+      M.votes[pid] = t;
+      if (act().every(p => M.votes[p.id])) after(1, () => this.res());
+      bc();
+    },
+    res() {
+      const M = G.mini, cnt = {};
+      Object.values(M.votes).forEach(id => cnt[id] = (cnt[id] || 0) + 1);
+      const max = Math.max(0, ...Object.values(cnt));
+      M.tally = cnt;
+      M.losers = max ? Object.keys(cnt).filter(id => cnt[id] === max) : [];
+      M.losers.forEach(id => drink(id, sip(3)));
+      M.n = sip(3);
+      M.step = 'vres';
+      after(8, miniResult);
+      bc();
+    }
+  },
+
   schaetzen: {
     start() {
       const M = G.mini;
@@ -633,6 +822,11 @@ function miniPub() {
   if (M.type === 'schaetzen') Object.assign(o, { idx: M.idx, q: M.q, unit: M.unit, answer: M.answer, hint: M.hint, list: M.list, guessed: Object.keys(M.guesses || {}) });
   if (M.type === 'tippen') Object.assign(o, { taps: M.taps, list: M.list });
   if (M.type === 'reaktion') Object.assign(o, { r: M.r, list: M.list, sum: M.sum, tap: M.step === 'rres' || M.step === 'done' ? M.tap : Object.fromEntries(Object.keys(M.tap || {}).map(k => [k, M.tap[k].early ? { early: true } : {}])) });
+  if (M.type === 'activity') Object.assign(o, { turn: M.turn, turns: M.turns, perf: M.perf, mode: M.mode, ok: M.ok, skip: M.skip, word: M.step === 'done' ? M.word : null, pts: M.pts, sipN: M.sipN });
+  if (M.type === 'wuerfel') Object.assign(o, { r: M.r, rolls: M.rolls, events: M.events });
+  if (M.type === 'ring') Object.assign(o, { idx: M.idx, total: M.total, cur: M.cur, card: M.card, rule: M.rule, kings: M.kings, left: M.deck ? M.deck.length : 0 });
+  if (M.type === 'hoeher') Object.assign(o, { r: M.r, card: M.card, prev: M.prev, guessed: Object.keys(M.guesses || {}), wrong: M.wrong, same: M.same, guesses: M.step === 'reveal' ? M.guesses : null });
+  if (M.type === 'klatsch') Object.assign(o, { game: M.game, starter: M.starter, voted: Object.keys(M.votes || {}), tally: M.tally, losers: M.losers, n: M.n });
   if (M.type === 'malen') Object.assign(o, { turn: M.turn, turns: M.turns, drawer: M.drawer, guessed: M.guessed, feed: M.feed, word: M.step === 'word' ? M.word : null, len: M.word ? M.word.length : 0 });
   return o;
 }
@@ -687,12 +881,18 @@ HUB.on('connection', s => {
     G.players[pid].on = true;
     cb({ token: tok, pid });
     if (G.mini && G.mini.type === 'malen' && G.mini.drawer === pid && G.mini.step === 'draw') s.emit('secret', { word: G.mini.word });
+    if (G.mini && G.mini.type === 'activity' && G.mini.perf === pid && G.mini.step === 'run') s.emit('secret', { word: G.mini.word });
     bc();
   });
 
   const P = () => s.pid && G.players[s.pid] ? s.pid : null;
   s.on('vote', i => P() && castVote(s.pid, i));
   s.on('party', v => P() && partyAnswer(s.pid, v));
+  s.on('act', ok => P() && G.mini && G.mini.type === 'activity' && MINI.activity.hit(s.pid, !!ok));
+  s.on('roll', () => P() && G.mini && G.mini.type === 'wuerfel' && MINI.wuerfel.roll(s.pid));
+  s.on('draw', () => P() && G.mini && G.mini.type === 'ring' && MINI.ring.draw(s.pid));
+  s.on('hl', v => P() && G.mini && G.mini.type === 'hoeher' && MINI.hoeher.guess(s.pid, v));
+  s.on('kvote', t => P() && G.mini && G.mini.type === 'klatsch' && MINI.klatsch.voteFor(s.pid, t));
   s.on('team', i => { if (P() && G.phase === 'lobby' && G.teams && Number.isInteger(i) && i >= 0 && i < G.teams) { G.players[s.pid].team = i; bc(); } });
   s.on('give', t => P() && giveTo(s.pid, t));
   s.on('answer', i => P() && answer(s.pid, i));
