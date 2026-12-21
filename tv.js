@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = ['A', 'B', 'C', 'D'];
+const SH = ['▲', '◆', '●', '■'];
 let S = null, off = 0, info = null, rounds = 6, lvl = 'locker', lastKey = '', lastTick = -1;
 
 // ---------- Ton ----------
@@ -36,7 +37,7 @@ function drawSeg(s) {
 function redraw() { ctx.clearRect(0, 0, 1000, 1000); strokes.forEach(drawSeg); }
 
 // ---------- Verbindung ----------
-function makeQR(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createDataURL(10, 2); }
+function makeQR(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createDataURL(12, 4); }
 const netbar = $('#net');
 const host = QNNet.startHost(d => { info = { url: d.url, room: d.room, qr: makeQR(d.url) }; QN.setJoinUrl(d.url); netbar.textContent = ''; lastKey = ''; render(); }, m => { netbar.textContent = m; });
 const sock = host.tv;
@@ -48,7 +49,7 @@ sock.on('state', s => {
   off = s.now - Date.now();
   const prev = S; S = s;
   if (prev && prev.phase !== 'reveal' && s.phase === 'reveal') jingle();
-  if (prev && prev.phase !== s.phase && (s.phase === 'catShow' || s.phase === 'mini' || s.phase === 'card' || s.phase === 'give')) beep(880, .25, 'triangle');
+  if (prev && prev.phase !== s.phase && (s.phase === 'catShow' || s.phase === 'mini' || s.phase === 'card' || s.phase === 'give' || s.phase === 'party')) beep(880, .25, 'triangle');
   if (s.mini && s.mini.type === 'reaktion' && s.mini.step === 'go' && (!prev?.mini || prev.mini.step !== 'go')) beep(1200, .2, 'square', .08);
   render();
 });
@@ -61,7 +62,15 @@ const timerEl = () => `<div class="bar"><i id="tbar"></i></div>`;
 const head = (title, meta = '') => `<div class="head"><div class="disp">${title}</div><div class="meta">${meta}</div><div class="timer" id="tnum"></div></div>`;
 const roundMeta = () => `Runde ${S.round} von ${S.rounds}${S.double ? ' · <b style="color:var(--pink)">Doppelte Punkte</b>' : ''}`;
 const sorted = () => [...S.players].sort((a, b) => b.score - a.score);
+function teamRows(key) {
+  return S.teamDefs.map((t, i) => { const m = S.players.filter(p => p.team === i); return { ...t, i, m, score: m.reduce((s, p) => s + p.score, 0), rg: m.reduce((s, p) => s + (p.rg || 0), 0) }; }).sort((a, b) => b.score - a.score);
+}
+function teamBoard(useRg) {
+  const ts = teamRows(), max = Math.max(1, ...ts.map(t => t.score));
+  return `<div class="board teams">${ts.map((t, i) => `<div class="row" style="--c:${t.c}"><div class="n">${i + 1}</div><div class="nm">${esc(t.n)}<small>${t.m.map(p => esc(p.name)).join(', ')}</small></div><div class="tr"><i style="width:${Math.max(2, t.score / max * 100)}%"></i></div><div class="sc">${t.score}${useRg && t.rg ? `<small>+${t.rg}</small>` : ''}</div></div>`).join('')}</div>`;
+}
 function board(useRg) {
+  if (S.teams) return teamBoard(useRg);
   const list = sorted(), max = Math.max(1, ...list.map(p => p.score));
   return `<div class="board">${list.map((p, i) => `<div class="row" style="--c:${p.color}"><div class="n">${i + 1}</div><div class="nm">${esc(p.name)}</div><div class="tr"><i style="width:${Math.max(2, p.score / max * 100)}%"></i></div><div class="sc">${p.score}${useRg && p.rg ? `<small>+${p.rg}</small>` : ''}</div></div>`).join('')}</div>`;
 }
@@ -80,6 +89,22 @@ function vGive() {
   <div class="answered" style="font-size:1.5em">${al}</div></div>`;
 }
 
+function vParty() {
+  const p = S.party;
+  const title = p.kind === 'eher' ? 'Wer würde eher …' : 'Ich hab noch nie …';
+  const text = p.kind === 'eher' ? `… ${esc(p.text)}?` : `… ${esc(p.text)}.`;
+  let bottom;
+  if (p.step === 'ask') {
+    bottom = `<p style="font-size:1.4em;color:var(--mut)">${p.kind === 'eher' ? 'Stimmt auf dem Handy ab: Wer aus der Runde?' : 'Ehrlich sein! Auf dem Handy antworten.'}</p><div class="answered">${S.players.filter(x => x.on).map(x => p.voted.includes(x.id) ? chip(x, ' ✓') : `<span class="pc off" style="--c:${x.color}"><i>${esc(x.name[0].toUpperCase())}</i>${esc(x.name)}</span>`).join('')}</div>`;
+  } else if (p.kind === 'eher') {
+    const list = Object.entries(p.tally || {}).sort((a, b) => b[1] - a[1]);
+    bottom = `${p.drinkers.length ? drinkLine(p.drinkers, p.n) : '<div class="drink">Niemand hat abgestimmt</div>'}<div class="answered">${list.map(([id, n]) => chip(P(id), ` <b>${n} ${n === 1 ? 'Stimme' : 'Stimmen'}</b>`)).join('')}</div>`;
+  } else {
+    bottom = p.drinkers.length ? `<p style="font-size:1.5em">Schon gemacht haben es:</p>${drinkLine(p.drinkers, p.n)}` : '<div class="drink">Niemand! Was für eine brave Runde.</div>';
+  }
+  return `${head('Partyrunde', roundMeta())}${p.step === 'ask' ? timerEl() : '<div class="bar"></div>'}<div class="center"><span class="tag">${p.ue18 ? 'Partyrunde · Ü18' : 'Partyrunde'}</span><h1 class="mtitle" style="font-size:3.4em">${title}</h1><p class="mdesc" style="font-size:2.6em;font-weight:800;line-height:1.2">${text}</p>${bottom}</div>`;
+}
+
 function vCard() {
   const c = S.card;
   const txt = esc(c.t).replace(/\{([A-Z])\}/g, (m, k) => { const p = P(c.names[k]); return p ? `<b style="color:${p.color}">${esc(p.name)}</b>` : m; });
@@ -92,10 +117,13 @@ function vLobby() {
   <div class="qr">${info ? `<img src="${info.qr}" alt="QR-Code zum Mitspielen">` : '<div style="display:grid;place-items:center;height:100%;color:#333;font-weight:800">Verbinde …</div>'}</div>
   <div class="url">${info ? `Raumcode <b style="font-size:1.4em;color:var(--gold)">${esc(info.room.toUpperCase())}</b><br><span style="font-size:.8em">${esc(info.url.split('?')[0])}</span>` : 'Raum wird vorbereitet …'}</div></div>
   <div><h2 style="font-size:2em">${ps.length ? `${ps.length} ${ps.length === 1 ? 'Spieler' : 'Spieler'} dabei` : 'Noch niemand da'}</h2>
-  <div class="plist">${ps.map(p => chip(p, `<button data-kick="${p.id}" aria-label="entfernen">×</button>`)).join('')}</div>
+  ${S.teams ? `<div class="teamcols">${S.teamDefs.map((t, ti) => `<div class="teamcol" style="--t:${t.c}"><h3>${esc(t.n)}</h3><div class="plist">${ps.filter(p => p.team === ti).map(p => chip(p, `<button data-kick="${p.id}" aria-label="entfernen">×</button>`)).join('') || '<span class="hint">noch leer</span>'}</div></div>`).join('')}</div>`
+    : `<div class="plist">${ps.map(p => chip(p, `<button data-kick="${p.id}" aria-label="entfernen">×</button>`)).join('')}</div>`}
   <div class="seg"><span>Runden:</span>${[4, 6, 8].map(r => `<button data-r="${r}" aria-pressed="${rounds === r}">${r}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:.7em"><span>Teams:</span>${[[0, 'Jeder für sich'], [2, '2 Teams'], [3, '3 Teams']].map(([v, l]) => `<button data-teams="${v}" aria-pressed="${S.teams === v}">${l}</button>`).join('')}${S.teams ? '<button id="shuffle">Teams mischen</button>' : ''}</div>
+  <div class="seg" style="margin-top:.7em"><span>Ü18:</span>${[[false, 'Aus'], [true, 'An']].map(([v, l]) => `<button data-ue="${v}" aria-pressed="${S.ue18 === v}">${l}</button>`).join('')}</div>
   <div class="seg" style="margin-top:.7em"><span>Stärke:</span>${[['locker', 'Locker'], ['party', 'Party']].map(([v, l]) => `<button data-l="${v}" aria-pressed="${lvl === v}">${l}</button>`).join('')}</div>
-  <p class="hint">Falsche oder keine Antwort: 1 Schluck. Wer eine Runde oder ein Minispiel gewinnt, verteilt Schlücke per Handy, der Letzte im Minispiel trinkt. Dazwischen gibt es Trinkkarten. Alkoholfrei mitspielen zählt genauso, und Wasser zwischendurch hilft.</p>
+  <p class="hint">Falsche oder keine Antwort: 1 Schluck. Wer eine Runde oder ein Minispiel gewinnt, verteilt Schlücke per Handy, der Letzte im Minispiel trinkt. Dazwischen gibt es Trinkkarten und Partyrunden. Im Teammodus zählen die Punkte fürs Team, das letzte Team trinkt. Alkoholfrei mitspielen zählt genauso, und Wasser zwischendurch hilft.</p>
   <button class="go" id="start" ${ps.filter(p => p.on).length < 2 ? 'disabled' : ''}>Spiel starten</button>
   <p class="hint">Mindestens 2 Spieler. Taste F11 für Vollbild, Leertaste überspringt Wartezeiten.</p></div></div>`;
 }
@@ -116,7 +144,7 @@ function vQuestion(rev) {
     let cls = L[i];
     if (rev) cls += i === r.correct ? ' yes' : ' no';
     const who = rev ? Object.entries(r.picks).filter(([, v]) => v === i).map(([id]) => chip(P(id))).join('') : '';
-    return `<div class="opt ${cls}"><b>${L[i]}</b><span>${esc(o)}</span><span class="who">${who}</span></div>`;
+    return `<div class="opt ${cls}"><b>${SH[i]}</b><span class="txt">${esc(o)}</span><span class="who">${who}</span></div>`;
   }).join('');
   const bottom = rev
     ? `${drinkLine(r.drink)}<div class="answered">${S.players.filter(p => r.pts[p.id] > 0).sort((a, b) => r.pts[b.id] - r.pts[a.id]).map(p => chip(p, ` <b style="color:var(--mint)">+${r.pts[p.id]}</b>`)).join('') || '<span style="color:var(--mut)">Diesmal hat es niemand gewusst.</span>'}</div>`
@@ -131,13 +159,20 @@ function vScores() {
 }
 
 function vFinal() {
+  if (S.teams) {
+    const ts = teamRows(), w = ts[0];
+    const fd = S.finalDrink;
+    return `<div class="center"><h1 class="big" style="color:var(--gold)">${ts.length > 1 && ts[0].score === ts[1].score ? 'Unentschieden!' : esc(w.n) + ' gewinnt!'}</h1>${teamBoard(false)}
+    <div class="drinkstats">${fd ? drinkLine(fd.ids, fd.n).replace('class="drink"', 'class="drink" style="margin:0"') : ''}${(() => { const t = [...S.players].sort((a, b) => b.sips - a.sips)[0]; return t && t.sips ? `<div class="drink" style="margin:0;border-color:var(--gold)">Durstigste Kehle: ${chip(t)} <b>${t.sips} Schlücke</b></div>` : ''; })()}</div>
+    <button class="go" id="again">Neues Spiel</button></div>`;
+  }
   const s = sorted(), top = s.slice(0, 3);
   const h = [5.5, 4, 3], cols = ['var(--gold)', '#c9cde8', '#e09a5c'];
   const order = [1, 0, 2].filter(i => top[i]);
   return `<div class="center"><h1 class="big" style="color:var(--gold)">Das Siegertreppchen</h1>
   <div class="podium">${order.map(i => `<div class="pod">${chip(top[i])}<span>${top[i].score} Punkte</span><div class="blk" style="height:${h[i]}em;background:${cols[i]}">${i + 1}</div></div>`).join('')}</div>
   ${s.length > 3 ? `<div class="board">${s.slice(3).map((p, i) => `<div class="row" style="--c:${p.color}"><div class="n">${i + 4}</div><div class="nm">${esc(p.name)}</div><div></div><div class="sc">${p.score}</div></div>`).join('')}</div>` : ''}
-  <div class="drinkstats">${S.finalDrink ? drinkLine([S.finalDrink.id], S.finalDrink.n).replace('class="drink"', 'class="drink" style="margin:0"') + ' ' : ''}${(() => { const t = [...S.players].sort((a, b) => b.sips - a.sips)[0]; return t && t.sips ? `<div class="drink" style="margin:0;border-color:var(--gold)">Durstigste Kehle: ${chip(t)} <b>${t.sips} Schlücke</b></div>` : ''; })()}</div>
+  <div class="drinkstats">${S.finalDrink ? drinkLine(S.finalDrink.ids, S.finalDrink.n).replace('class="drink"', 'class="drink" style="margin:0"') + ' ' : ''}${(() => { const t = [...S.players].sort((a, b) => b.sips - a.sips)[0]; return t && t.sips ? `<div class="drink" style="margin:0;border-color:var(--gold)">Durstigste Kehle: ${chip(t)} <b>${t.sips} Schlücke</b></div>` : ''; })()}</div>
   <button class="go" id="again">Neues Spiel</button></div>`;
 }
 
@@ -184,7 +219,7 @@ function vMini() {
 function key() {
   if (!S) return '';
   const m = S.mini;
-  return [S.phase, S.round, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, S.qi, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|');
+  return [S.phase, S.round, S.party && S.party.text, S.party && S.party.step, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, S.qi, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|');
 }
 
 function render() {
@@ -202,6 +237,7 @@ function render() {
     case 'final': h = vFinal(); break;
     case 'give': h = vGive(); break;
     case 'card': h = vCard(); break;
+    case 'party': h = vParty(); break;
   }
   app.innerHTML = h;
   if (k !== lastKey) { app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter'); lastKey = k; }
@@ -228,6 +264,9 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.dataset.r) { rounds = +t.dataset.r; render(); }
   else if (t.dataset.l) { lvl = t.dataset.l; render(); }
+  else if (t.dataset.teams != null) sock.emit('tv:teams', +t.dataset.teams);
+  else if (t.dataset.ue != null) sock.emit('tv:ue18', t.dataset.ue === 'true');
+  else if (t.id === 'shuffle') sock.emit('tv:shuffle');
   else if (t.dataset.kick) sock.emit('tv:kick', t.dataset.kick);
   else if (t.id === 'start') { unlock(); jingle(); sock.emit('tv:start', { rounds, lvl }); }
   else if (t.id === 'again' || t.id === 'new') sock.emit('tv:new');

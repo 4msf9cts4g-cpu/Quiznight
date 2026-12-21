@@ -4,8 +4,15 @@
 const QPR = 3; // Fragen pro Runde
 const SPEED = +(new URLSearchParams(location.search).get('speed')) || 1; // nur zum Testen
 const FRAGEN = window.QN_FRAGEN, SCHAETZ = window.QN_SCHAETZ, WOERTER = window.QN_WOERTER;
+const FRAGEN18 = window.QN_FRAGEN_UE18 || {}, PARTY = window.QN_PARTY || { nie: [], eher: [], nie18: [], eher18: [] };
+const ALLQ = Object.assign({}, FRAGEN, FRAGEN18);
+const TEAMS = [{ n: 'Team Sekt', c: '#ffc93c' }, { n: 'Team Korn', c: '#4fe3c1' }, { n: 'Team Glühwein', c: '#ff4d8d' }];
 const rhex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 let JOIN_URL = '';
+// Bereits gespielte Fragen, Schätzfragen und Malbegriffe bleiben im Browser gespeichert,
+// damit sie auch nach einem Neuladen oder in der nächsten Partie nicht wiederkommen.
+const MEM = (() => { try { return JSON.parse(localStorage.getItem('qn_used2') || '{}'); } catch (e) { return {}; } })();
+function saveUsed() { try { localStorage.setItem('qn_used2', JSON.stringify({ used: G.used, usedEst: G.usedEst, usedWords: G.usedWords, usedParty: G.usedParty })); } catch (e) {} }
 
 // ---------- Mini-Hub: ersetzt Socket.IO ----------
 class Sock {
@@ -50,11 +57,12 @@ function reset(keepPlayers) {
   for (const p of Object.values(players)) { p.score = 0; p.gain = 0; p.rg = 0; p.draws = 0; p.sips = 0; p.wrong = 0; }
   G = {
     phase: 'lobby', rounds: G ? G.rounds : 6, lvl: G ? G.lvl : 'locker', round: 0, players,
+    teams: G ? G.teams : 0, ue18: G ? G.ue18 : false, party: null, usedParty: G ? G.usedParty : (MEM.usedParty || {}),
     give: null, giveDone: null, card: null, cardBag: [], finalDrink: null,
     cat: null, catOpts: [], votes: {}, usedCats: [],
     q: null, qi: 0, answers: {}, results: null, qStart: 0, double: false,
     deadline: 0, dur: 0, mini: null, miniBag: [],
-    used: G ? G.used : {}, usedEst: G ? G.usedEst : [], usedWords: G ? G.usedWords : []
+    used: G ? G.used : (MEM.used || {}), usedEst: G ? G.usedEst : (MEM.usedEst || []), usedWords: G ? G.usedWords : (MEM.usedWords || [])
   };
 }
 reset(false);
@@ -80,8 +88,9 @@ function pub() {
   return {
     phase: G.phase, now: Date.now(), deadline: G.deadline, dur: G.dur,
     rounds: G.rounds, round: G.round, double: G.double, url: JOIN_URL, lvl: G.lvl,
-    give: G.give, card: G.card, finalDrink: G.finalDrink,
-    players: Object.values(G.players).map(p => ({ id: p.id, name: p.name, color: p.color, score: p.score, gain: p.gain, rg: p.rg, on: p.on, sips: p.sips || 0 })),
+    give: G.give, card: G.card, finalDrink: G.finalDrink, teams: G.teams, teamDefs: TEAMS.slice(0, G.teams), ue18: G.ue18,
+    party: G.party ? partyPub() : null,
+    players: Object.values(G.players).map(p => ({ id: p.id, name: p.name, color: p.color, score: p.score, gain: p.gain, rg: p.rg, on: p.on, sips: p.sips || 0, team: G.teams ? p.team : null })),
     cat: G.cat, catOpts: G.catOpts, votes: G.votes, qi: G.qi, qn: QPR,
     q: G.q ? { id: G.q.id, cat: G.q.cat, text: G.q.text, opts: G.q.opts } : null,
     answered: Object.keys(G.answers),
@@ -93,18 +102,20 @@ function pub() {
 // ---------- Quiz ----------
 function startGame(rounds) {
   reset(true);
+  assignTeams(false);
   G.rounds = rounds;
   G.round = 1;
   vote();
 }
 
-function remaining(c) { return FRAGEN[c].length - (G.used[c] || []).length; }
+function remaining(c) { return ALLQ[c].length - (G.used[c] || []).length; }
+const catList = () => Object.keys(FRAGEN).concat(G.ue18 ? Object.keys(FRAGEN18) : []);
 
 function vote() {
   G.phase = 'vote';
   G.double = G.round === G.rounds;
   for (const p of Object.values(G.players)) { p.rg = 0; p.gain = 0; }
-  const all = Object.keys(FRAGEN);
+  const all = catList();
   let cats = all.filter(c => !G.usedCats.slice(-4).includes(c));
   if (cats.length < 3) cats = all;
   cats.forEach(c => { if (remaining(c) < QPR) G.used[c] = []; });
@@ -135,10 +146,11 @@ function endVote() {
 
 function pickQ(c) {
   const used = G.used[c] || (G.used[c] = []);
-  const free = FRAGEN[c].map((_, i) => i).filter(i => !used.includes(i));
+  const free = ALLQ[c].map((_, i) => i).filter(i => !used.includes(i));
   const i = pick(free);
   used.push(i);
-  const [text, ...a] = FRAGEN[c][i];
+  saveUsed();
+  const [text, ...a] = ALLQ[c][i];
   const order = shuffle([0, 1, 2, 3]);
   return { id: rhex(4), cat: c, text, opts: order.map(k => a[k]), correct: order.indexOf(0) };
 }
@@ -183,7 +195,7 @@ function reveal() {
 
 function scores() {
   G.phase = 'scores';
-  after(8, () => give(roundWinner(), sip(2), 'hat die Runde gewonnen', () => maybeCard(nextAfterRound)));
+  after(8, () => give(roundWinner(), sip(2), 'hat die Runde gewonnen', () => maybeExtra(nextAfterRound)));
   bc();
 }
 
@@ -193,7 +205,27 @@ function nextAfterRound() {
   G.round++; vote();
 }
 
+function teamTotals(key) {
+  return TEAMS.slice(0, G.teams).map((t, i) => { const m = Object.values(G.players).filter(p => p.team === i); return { i, ...t, members: m, v: m.reduce((s, p) => s + (p[key] || 0), 0) }; });
+}
+function smallestTeam() { const c = Array(G.teams).fill(0); Object.values(G.players).forEach(p => { if (p.team != null && p.team < G.teams) c[p.team]++; }); return c.indexOf(Math.min(...c)); }
+function assignTeams(all) {
+  const ps = Object.values(G.players);
+  if (!G.teams) { ps.forEach(p => p.team = null); return; }
+  if (all) { ps.forEach(p => p.team = null); shuffle(ps).forEach(p => p.team = smallestTeam()); }
+  else ps.forEach(p => { if (p.team == null || p.team >= G.teams) p.team = smallestTeam(); });
+}
 function roundWinner() {
+  if (G.teams) {
+    const ts = teamTotals('rg').filter(t => t.members.some(p => p.on));
+    if (!ts.length) return null;
+    const max = Math.max(...ts.map(t => t.v));
+    if (max <= 0) return null;
+    const best = pick(ts.filter(t => t.v === max));
+    const on = best.members.filter(p => p.on);
+    const top = Math.max(...on.map(p => p.rg));
+    return pick(on.filter(p => p.rg === top)).id;
+  }
   const list = act().filter(p => p.rg > 0);
   if (!list.length) return null;
   const max = Math.max(...list.map(p => p.rg));
@@ -207,17 +239,17 @@ function drink(pid, n) { const p = G.players[pid]; if (p) p.sips = (p.sips || 0)
 
 function give(from, n, reason, done) {
   const g = from && G.players[from];
-  const others = act().filter(p => p.id !== from);
+  const others = g ? act().filter(p => p.id !== from && (!G.teams || p.team !== g.team)) : [];
   if (!g || !g.on || !others.length) return done();
-  G.give = { from, n, left: n, alloc: {}, reason };
+  G.give = { from, n, left: n, alloc: {}, reason, targets: others.map(p => p.id) };
   G.giveDone = done;
   G.phase = 'give';
-  after(15, () => finishGive(true));
+  after(20, () => finishGive(true));
   bc();
 }
 function giveTo(pid, target) {
   const g = G.give;
-  if (G.phase !== 'give' || !g || pid !== g.from || target === pid || !G.players[target] || g.left <= 0) return;
+  if (G.phase !== 'give' || !g || pid !== g.from || !g.targets.includes(target) || g.left <= 0) return;
   g.alloc[target] = (g.alloc[target] || 0) + 1;
   g.left--;
   drink(target, 1);
@@ -227,7 +259,7 @@ function giveTo(pid, target) {
 function finishGive(auto) {
   const g = G.give;
   if (auto && g && g.left > 0) {
-    const others = act().filter(p => p.id !== g.from);
+    const others = act().filter(p => g.targets.includes(p.id));
     while (g.left > 0 && others.length) { const t = pick(others).id; g.alloc[t] = (g.alloc[t] || 0) + 1; drink(t, 1); g.left--; }
     g.auto = true;
     after(3.5, () => finishGive(false));
@@ -254,8 +286,73 @@ const CARDS = [
   { need: [], f: () => ({ title: 'Neue Regel', t: `Bis zum nächsten Minispiel sind die Wörter „Ja“ und „Nein“ verboten. Jeder Ausrutscher kostet ${sw(1)}.` }) },
   { need: [], f: () => ({ title: 'Nullrunde', t: `Alle, die in der letzten Runde keine einzige Frage richtig hatten, trinken ${sw(2)}.` }) },
   { need: ['A'], f: () => ({ title: 'Vorsatz', t: `{A}, verrate deinen Vorsatz für das neue Jahr. Glaubt die Mehrheit nicht dran, trinkst du ${sw(1)}.` }) },
-  { need: ['A'], f: () => ({ title: 'Joker', t: `{A} darf sich eine Person aussuchen. Diese Person beantwortet die nächste Frage für {A} mit. Ist sie falsch, trinken beide.` }) }
+  { need: ['A'], f: () => ({ title: 'Joker', t: `{A} darf sich eine Person aussuchen. Diese Person beantwortet die nächste Frage für {A} mit. Ist sie falsch, trinken beide.` }) },
+  { need: ['A', 'B'], f: () => ({ title: 'Synchron', t: `{A} und {B} trinken gleichzeitig ${sw(2)}, während sie sich tief in die Augen schauen. Wer zuerst lacht, trinkt noch einen Schluck.` }) },
+  { need: ['A'], f: () => ({ title: 'Imitator', t: `{A} imitiert jemanden aus der Runde, bis es erraten wird. Wer zuerst richtig rät, darf ${sw(2)} verteilen.` }) },
+  { need: [], f: () => ({ title: 'Handy-Check', t: `Wer als Letztes eine Nachricht verschickt hat, liest sie laut vor oder trinkt ${sw(2)}.` }) },
+  { need: ['A'], f: () => ({ title: 'Zungenbrecher', t: `{A} sagt dreimal schnell „Fischers Fritz fischt frische Fische“. Bei einem Fehler trinkt {A} ${sw(2)}.` }) },
+  { need: [], u18: 1, f: () => ({ title: 'Ü18: Ehrlich sein', t: `Alle, die schon mal in der Öffentlichkeit rumgeknutscht haben, trinken ${sw(1)}.` }) },
+  { need: ['A', 'B'], u18: 1, f: () => ({ title: 'Ü18: Anmache', t: `{A} probiert bei {B} die schlechteste Anmache, die ihm einfällt. Muss {B} lachen, trinkt {B} ${sw(2)}, sonst {A}.` }) },
+  { need: ['A'], u18: 1, f: () => ({ title: 'Ü18: Wahrheit', t: `{A}, wo war der ungewöhnlichste Ort, an dem du jemanden geküsst hast? Antworten oder ${sw(3)} trinken.` }) },
+  { need: ['A', 'B'], u18: 1, f: () => ({ title: 'Ü18: Bussi', t: `{A} gibt {B} ein Bussi auf die Wange. Wer nicht mag, trinkt einfach ${sw(2)}.` }) },
+  { need: ['A'], u18: 1, f: () => ({ title: 'Ü18: Erster Kuss', t: `{A} erzählt in drei Sätzen vom ersten Kuss. Wer dabei kichert, trinkt ${sw(1)}.` }) },
+  { need: [], u18: 1, f: () => ({ title: 'Ü18: Tinder-Check', t: `Alle, die schon mal ein Date über eine App hatten, trinken ${sw(1)}. Die Person mit dem schlimmsten Date erzählt davon.` }) }
 ];
+
+// ---------- Partyrunden: Ich hab noch nie / Wer würde eher ----------
+function maybeExtra(done) {
+  if (G.round >= G.rounds || Math.random() > 0.8) return done();
+  if (Math.random() < 0.5 && partyRound(done)) return;
+  maybeCard(done);
+}
+function partyRound(done) {
+  const pl = act();
+  if (pl.length < 2) return false;
+  const kind = pl.length >= 3 && Math.random() < 0.5 ? 'eher' : 'nie';
+  const pool = PARTY[kind].concat(G.ue18 ? PARTY[kind + '18'] : []);
+  if (!pool.length) return false;
+  const used = G.usedParty[kind] || (G.usedParty[kind] = []);
+  let free = pool.filter(t => !used.includes(t));
+  if (!free.length) { G.usedParty[kind] = []; free = pool; }
+  const text = pick(free);
+  G.usedParty[kind].push(text);
+  saveUsed();
+  G.party = { kind, text, votes: {}, step: 'ask', done, ue18: !PARTY[kind].includes(text) };
+  G.phase = 'party';
+  after(kind === 'eher' ? 25 : 20, partyEnd);
+  bc();
+  return true;
+}
+function partyAnswer(pid, v) {
+  const P = G.party;
+  if (G.phase !== 'party' || !P || P.step !== 'ask') return;
+  if (P.kind === 'eher') { if (!G.players[v]) return; } else v = !!v;
+  P.votes[pid] = v;
+  if (act().every(p => P.votes[p.id] != null) && G.dur > ms(1.5)) after(1.2, partyEnd);
+  bc();
+}
+function partyEnd() {
+  const P = G.party;
+  P.step = 'result';
+  if (P.kind === 'eher') {
+    const cnt = {};
+    Object.values(P.votes).forEach(id => cnt[id] = (cnt[id] || 0) + 1);
+    const max = Math.max(0, ...Object.values(cnt));
+    P.tally = cnt;
+    P.drinkers = max > 0 ? Object.keys(cnt).filter(id => cnt[id] === max) : [];
+    P.n = sip(2);
+  } else {
+    P.drinkers = Object.keys(P.votes).filter(id => P.votes[id] === true);
+    P.n = sip(1);
+  }
+  P.drinkers.forEach(id => drink(id, P.n));
+  after(10, () => { const d = P.done; G.party = null; d(); });
+  bc();
+}
+function partyPub() {
+  const P = G.party;
+  return { kind: P.kind, text: P.text, step: P.step, ue18: P.ue18, voted: Object.keys(P.votes), tally: P.step === 'result' ? P.tally || null : null, drinkers: P.step === 'result' ? P.drinkers : null, n: P.n || null, yes: P.step === 'result' && P.kind === 'nie' ? P.drinkers : null };
+}
 
 function maybeCard(done) {
   if (G.round >= G.rounds || Math.random() > 0.7) return done();
@@ -271,21 +368,26 @@ function maybeCard(done) {
   const ms = [...pl].sort((a, b) => (b.sips || 0) - (a.sips || 0));
   if ((ms[0].sips || 0) > (ms[1].sips || 0)) names.D = ms[0].id;
   if (!G.cardBag.length) G.cardBag = shuffle(CARDS.map((_, i) => i));
-  let idx = G.cardBag.findIndex(i => CARDS[i].need.every(k => names[k]));
+  let idx = G.cardBag.findIndex(i => CARDS[i].need.every(k => names[k]) && (!CARDS[i].u18 || G.ue18));
   if (idx < 0) return done();
   const c = CARDS[G.cardBag.splice(idx, 1)[0]].f();
   G.card = { ...c, names };
   G.phase = 'card';
-  after(12, () => { G.card = null; done(); });
+  after(30, () => { G.card = null; done(); });
   bc();
 }
 
 function final() {
   clearTimeout(T); nextFn = null;
   G.phase = 'final'; G.deadline = 0; G.mini = null;
-  const pl = [...act()].sort((a, b) => a.score - b.score);
-  G.finalDrink = pl.length > 1 && pl[0].score < pl[1].score ? { id: pl[0].id, n: sip(3) } : null;
-  if (G.finalDrink) drink(G.finalDrink.id, G.finalDrink.n);
+  if (G.teams) {
+    const ts = teamTotals('score').filter(t => t.members.some(p => p.on)).sort((a, b) => a.v - b.v);
+    G.finalDrink = ts.length > 1 && ts[0].v < ts[1].v ? { ids: ts[0].members.filter(p => p.on).map(p => p.id), team: ts[0].i, n: sip(3) } : null;
+  } else {
+    const pl = [...act()].sort((a, b) => a.score - b.score);
+    G.finalDrink = pl.length > 1 && pl[0].score < pl[1].score ? { ids: [pl[0].id], n: sip(3) } : null;
+  }
+  if (G.finalDrink) G.finalDrink.ids.forEach(id => drink(id, G.finalDrink.n));
   bc();
 }
 
@@ -325,7 +427,19 @@ function miniResult() {
   G.mini.step = 'result';
   const pl = act();
   let winner = null, losers = [];
-  if (pl.length > 1) {
+  if (G.teams) {
+    const ts = teamTotals('rg').filter(t => t.members.some(p => p.on));
+    if (ts.length > 1) {
+      const max = Math.max(...ts.map(t => t.v)), min = Math.min(...ts.map(t => t.v));
+      if (max > min) {
+        const best = pick(ts.filter(t => t.v === max)).members.filter(p => p.on);
+        const top = Math.max(...best.map(p => p.rg));
+        winner = pick(best.filter(p => p.rg === top)).id;
+        losers = ts.filter(t => t.v === min).flatMap(t => t.members.filter(p => p.on).map(p => p.id));
+        losers.forEach(id => drink(id, sip(2)));
+      }
+    }
+  } else if (pl.length > 1) {
     const max = Math.max(...pl.map(p => p.rg)), min = Math.min(...pl.map(p => p.rg));
     if (max > min) {
       winner = pick(pl.filter(p => p.rg === max)).id;
@@ -352,6 +466,7 @@ const MINI = {
       if (free.length < 3) { G.usedEst = []; free = SCHAETZ.map((_, i) => i); }
       M.items = shuffle(free).slice(0, 3);
       G.usedEst.push(...M.items);
+      saveUsed();
       M.idx = 0;
       this.ask();
     },
@@ -462,6 +577,7 @@ const MINI = {
       let free = WOERTER.filter(w => !G.usedWords.includes(w));
       if (!free.length) { G.usedWords = []; free = WOERTER; }
       M.word = pick(free); G.usedWords.push(M.word);
+      saveUsed();
       M.drawer = drawer.id; M.strokes = []; M.guessed = []; M.feed = [];
       M.step = 'draw';
       HUB.emit('strokes', []);
@@ -535,6 +651,9 @@ HUB.on('connection', s => {
     startGame([4, 6, 8].includes(r) ? r : 6);
   });
   s.on('tv:next', () => skip());
+  s.on('tv:teams', n => { if (G.phase === 'lobby' && [0, 2, 3].includes(n)) { G.teams = n; assignTeams(true); bc(); } });
+  s.on('tv:shuffle', () => { if (G.phase === 'lobby' && G.teams) { assignTeams(true); bc(); } });
+  s.on('tv:ue18', on => { if (G.phase === 'lobby') { G.ue18 = !!on; bc(); } });
   s.on('tv:new', () => { clearTimeout(T); nextFn = null; reset(true); bc(); });
   s.on('tv:kick', id => {
     if (G.phase !== 'lobby' || !G.players[id]) return;
@@ -560,7 +679,8 @@ HUB.on('connection', s => {
       pid = 'p' + (++pidCounter);
       tok = rhex(12);
       tokens[tok] = pid;
-      G.players[pid] = { id: pid, name, color: COLORS.find(c => !usedC.includes(c)) || pick(COLORS), score: 0, gain: 0, rg: 0, draws: 0, on: true };
+      G.players[pid] = { id: pid, name, color: COLORS.find(c => !usedC.includes(c)) || pick(COLORS), score: 0, gain: 0, rg: 0, draws: 0, on: true, team: null };
+      if (G.teams) G.players[pid].team = smallestTeam();
     }
     s.pid = pid;
     s.join('p:' + pid);
@@ -572,6 +692,8 @@ HUB.on('connection', s => {
 
   const P = () => s.pid && G.players[s.pid] ? s.pid : null;
   s.on('vote', i => P() && castVote(s.pid, i));
+  s.on('party', v => P() && partyAnswer(s.pid, v));
+  s.on('team', i => { if (P() && G.phase === 'lobby' && G.teams && Number.isInteger(i) && i >= 0 && i < G.teams) { G.players[s.pid].team = i; bc(); } });
   s.on('give', t => P() && giveTo(s.pid, t));
   s.on('answer', i => P() && answer(s.pid, i));
   s.on('estimate', v => P() && G.mini && G.mini.type === 'schaetzen' && MINI.schaetzen.guess(s.pid, v));

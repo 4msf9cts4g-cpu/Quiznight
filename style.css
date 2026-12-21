@@ -135,3 +135,34 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 .netbar{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--pink);color:#fff;text-align:center;padding:8px 12px;font-weight:700;font-size:15px}
 .netbar:empty{display:none}
+
+/* Antworten: TV groß und farbig, Handy nur Farbfelder */
+.tv .opts{gap:1em;margin-top:1.2em}
+.tv .opt{background:var(--a);color:#14102a;border-left:0;border-radius:.6em;font-size:2.5em;font-weight:800;min-height:2.6em;padding:.5em .8em;line-height:1.15;box-shadow:0 .12em 0 rgba(0,0,0,.35)}
+.tv .opt b{font-family:inherit;color:#14102a;font-size:1em;opacity:.75;width:1.2em;text-align:center;flex:none}
+.tv .opt .txt{flex:1}
+.tv .opt .who{font-size:.42em}
+.tv .opt .who .pc{background:rgba(255,255,255,.85);color:#14102a}
+.tv .opt.no{opacity:.22}
+.tv .opt.yes{background:var(--a);box-shadow:0 0 0 .14em #fff,0 0 1.2em rgba(255,255,255,.5);transform:scale(1.03)}
+.tv .qtext{font-size:3em}
+.ph .ans{gap:14px;max-height:none}
+.ph .ans button{min-height:min(34vh,230px)}
+.ph .ans button b{font-family:inherit;font-size:64px;color:#14102a;opacity:.8}
+.ph .chosen{width:130px;height:130px;border-radius:28px;background:var(--a);margin:0 auto;display:grid;place-items:center;font-size:60px;color:#14102a}
+.ph .swatch{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--a);color:#14102a;font-size:24px;vertical-align:middle;margin-left:6px}
+
+.tv .teamcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1em;margin:1em 0 1.2em}
+.tv .teamcol{background:var(--card);border-top:.3em solid var(--t);border-radius:1em;padding:.8em 1em}
+.tv .teamcol h3{font-size:1.4em;color:var(--t);margin-bottom:.3em}
+.tv .teamcol .plist{margin:.4em 0;font-size:1.1em;min-height:0}
+.tv .board.teams .row{font-size:1.7em}
+.tv .board .nm small{display:block;font-family:Outfit,sans-serif;font-weight:400;font-size:.55em;color:var(--mut);white-space:normal}
+.tv .qr{width:min(100%,24em)}
+.ph .teampick{display:grid;gap:10px;margin-top:6px}
+.ph .teampick button{min-height:56px;border-radius:14px;background:var(--card);border:3px solid var(--t);font-weight:800;font-size:18px}
+.ph .teampick button[aria-pressed=true]{background:var(--t);color:#14102a}
+.ph .yn{display:grid;gap:14px;flex:1}
+.ph .yn button{min-height:120px;border-radius:24px;font-family:"Bowlby One",sans-serif;font-size:28px;color:#14102a}
+.ph .tm{font-size:13px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--t);color:#14102a;margin-left:4px}
+.tv .lobby{padding-bottom:3.5em}

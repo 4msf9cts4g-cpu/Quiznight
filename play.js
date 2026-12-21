@@ -9,6 +9,8 @@ if (!ROOM) {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = ['A', 'B', 'C', 'D'];
+const SH = ['▲', '◆', '●', '■'];
+const sw4 = i => `<span class="swatch ${L[i]}">${SH[i]}</span>`;
 const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
@@ -38,7 +40,7 @@ sock.on('guessResult', r => {
 sock.on('disconnect', () => { netbar.textContent = 'Verbindung weg, verbinde neu …'; });
 
 const myP = () => S && S.players.find(p => p.id === me);
-const top = () => { const p = myP(); return `<div class="top"><div class="disp">QuizNacht</div>${p ? `<span class="me" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)} · ${p.score}</span>` : ''}</div>`; };
+const top = () => { const p = myP(); return `<div class="top"><div class="disp">QuizNacht</div>${p ? `<span class="me" style="--c:${p.color}"><i>${esc(p.name[0].toUpperCase())}</i>${esc(p.name)} · ${p.score}</span>${S.teams && p.team != null && S.teamDefs[p.team] ? `<span class="tm" style="--t:${S.teamDefs[p.team].c}">${esc(S.teamDefs[p.team].n)}</span>` : ''}` : ''}</div>`; };
 const fmt = n => Number(n).toLocaleString('de-DE');
 const sw = n => n === 1 ? '1 Schluck' : `${n} Schlücke`;
 const rankOf = () => { const s = [...S.players].sort((a, b) => b.score - a.score); return s.findIndex(p => p.id === me) + 1; };
@@ -55,36 +57,47 @@ function vGame() {
   const p = myP(); if (!p) return wait('Einen Moment', 'Verbinde mit dem Spiel …');
   const m = S.mini;
   switch (S.phase) {
-    case 'lobby': return `${top()}<div class="mid"><div class="badge" style="--c:${p.color}">${esc(p.name[0].toUpperCase())}</div><h2>Du bist dabei, ${esc(p.name)}!</h2><p>Schau auf den Fernseher. Sobald alle da sind, geht es los.</p></div>`;
+    case 'lobby': return `${top()}<div class="mid"><div class="badge" style="--c:${p.color}">${esc(p.name[0].toUpperCase())}</div><h2>Du bist dabei, ${esc(p.name)}!</h2><p>Schau auf den Fernseher. Sobald alle da sind, geht es los.</p>${S.teams ? `<p class="ink">Dein Team (antippen zum Wechseln):</p><div class="teampick">${S.teamDefs.map((t, i) => `<button data-team="${i}" style="--t:${t.c}" aria-pressed="${p.team === i}">${esc(t.n)} · ${S.players.filter(x => x.team === i).length}</button>`).join('')}</div>` : ''}</div>`;
     case 'vote': {
       const v = S.votes[me];
       return `${top()}<div class="mid" style="justify-content:flex-start"><h2>Welche Kategorie?</h2><p>Runde ${S.round} von ${S.rounds}</p><div class="vote">${S.catOpts.map((c, i) => `<button class="${L[i]}" data-vote="${i}" aria-pressed="${v === i}">${esc(c)}</button>`).join('')}</div>${v != null ? '<p>Du kannst noch umentscheiden.</p>' : ''}</div>`;
     }
     case 'catShow': return wait(esc(S.cat), S.double ? 'Finalrunde: alles zählt doppelt!' : 'Gleich kommt die erste Frage.');
     case 'question': {
-      if (S.answered.includes(me)) return `${top()}<div class="mid"><h2>Antwort ${local.ans != null ? L[local.ans] : ''} ist drin</h2><p>${local.ans != null ? esc(S.q.opts[local.ans]) : ''}</p><p>Warte auf die anderen …</p></div>`;
-      return `${top()}<div class="qsmall">${esc(S.q.text)}</div><div class="ans">${S.q.opts.map((o, i) => `<button class="${L[i]}" data-ans="${i}"><b>${L[i]}</b>${esc(o)}</button>`).join('')}</div>`;
+      if (S.answered.includes(me)) return `${top()}<div class="mid">${local.ans != null ? `<div class="chosen ${L[local.ans]}">${SH[local.ans]}</div>` : ''}<h2>Antwort ist drin</h2><p>Warte auf die anderen …</p></div>`;
+      return `${top()}<div class="qsmall">Frage und Antworten stehen auf dem Fernseher. Tippe die passende Farbe.</div><div class="ans">${[0, 1, 2, 3].map(i => `<button class="${L[i]}" data-ans="${i}" aria-label="Antwort ${L[i]}"><b>${SH[i]}</b></button>`).join('')}</div>`;
     }
     case 'reveal': {
       const r = S.results, pts = r.pts[me];
       const dr = r.drink && r.drink[me] ? `<div class="drink">Trink ${sw(r.drink[me])}!</div>` : '';
-      if (pts == null) return `${top()}<div class="mid"><div class="res bad">Zu langsam!</div><p class="ink">Richtig war: <b style="color:var(--mint)">${esc(S.q.opts[r.correct])}</b></p>${dr}</div>`;
-      return `${top()}<div class="mid">${pts > 0 ? `<div class="res ok">Richtig!</div><h2>+${pts} Punkte</h2>` : `<div class="res bad">Leider falsch</div><p class="ink">Richtig war: <b style="color:var(--mint)">${esc(S.q.opts[r.correct])}</b></p>`}${dr}</div>`;
+      if (pts == null) return `${top()}<div class="mid"><div class="res bad">Zu langsam!</div><p class="ink">Richtig war ${sw4(r.correct)}</p>${dr}</div>`;
+      return `${top()}<div class="mid">${pts > 0 ? `<div class="res ok">Richtig!</div><h2>+${pts} Punkte</h2>` : `<div class="res bad">Leider falsch</div><p class="ink">Richtig war ${sw4(r.correct)}</p>`}${dr}</div>`;
     }
     case 'scores': return wait(`Platz ${rankOf()}`, `Du hast ${p.score} Punkte. Schau auf den Fernseher.`);
     case 'final': {
       const r = rankOf(), fd = S.finalDrink;
-      return `${top()}<div class="mid"><div class="res ${r === 1 ? 'ok' : ''}">${r === 1 ? 'Gewonnen!' : `Platz ${r}`}</div><h2>${p.score} Punkte</h2>${fd && fd.id === me ? `<div class="drink">Letzter Platz: Trink ${sw(fd.n)}!</div>` : ''}<p>Heute getrunken: ${sw(p.sips)}</p><p>Danke fürs Mitspielen! Ein neues Spiel startet am Fernseher.</p></div>`;
+      return `${top()}<div class="mid"><div class="res ${r === 1 ? 'ok' : ''}">${r === 1 ? 'Gewonnen!' : `Platz ${r}`}</div><h2>${p.score} Punkte</h2>${fd && fd.ids.includes(me) ? `<div class="drink">Letzter Platz: Trink ${sw(fd.n)}!</div>` : ''}<p>Heute getrunken: ${sw(p.sips)}</p><p>Danke fürs Mitspielen! Ein neues Spiel startet am Fernseher.</p></div>`;
     }
     case 'give': {
       const g = S.give, from = S.players.find(x => x.id === g.from);
       if (g.from === me) {
         if (g.left <= 0) return wait('Verteilt!', 'Prost!');
         return `${top()}<div class="mid" style="justify-content:flex-start"><h2>Du verteilst!</h2><p>Noch <b style="color:var(--pink)">${g.left}</b> ${g.left === 1 ? 'Schluck' : 'Schlücke'}. Tippe auf eine Person, jeder Tipp ist ein Schluck.</p>
-        <div class="givegrid">${S.players.filter(x => x.id !== me && x.on).map(x => `<button data-give="${x.id}" style="--c:${x.color}">${esc(x.name)}<small>${g.alloc[x.id] ? g.alloc[x.id] + ' bekommen' : ''}</small></button>`).join('')}</div></div>`;
+        <div class="givegrid">${S.players.filter(x => (g.targets || []).includes(x.id) && x.on).map(x => `<button data-give="${x.id}" style="--c:${x.color}">${esc(x.name)}<small>${g.alloc[x.id] ? g.alloc[x.id] + ' bekommen' : ''}</small></button>`).join('')}</div></div>`;
       }
       const mine = g.alloc[me];
       return `${top()}<div class="mid"><h2>${esc(from ? from.name : '')} verteilt ${sw(g.n)}</h2>${mine ? `<div class="drink">Du trinkst ${sw(mine)}!</div>` : `<p>${g.left > 0 ? 'Hoffentlich nicht an dich …' : 'Glück gehabt!'}</p>`}</div>`;
+    }
+    case 'party': {
+      const pt = S.party, voted = pt.voted.includes(me);
+      const head = `<p style="color:var(--pink);font-weight:800">${pt.ue18 ? 'Partyrunde · Ü18' : 'Partyrunde'}</p><h2>${pt.kind === 'eher' ? 'Wer würde eher …' : 'Ich hab noch nie …'}</h2><p class="ink" style="font-size:20px">… ${esc(pt.text)}${pt.kind === 'eher' ? '?' : '.'}</p>`;
+      if (pt.step === 'result') {
+        const dr = (pt.drinkers || []).includes(me);
+        return `${top()}<div class="mid">${head}${dr ? `<div class="drink">Trink ${sw(pt.n)}!</div>` : '<p>Glück gehabt, diesmal nicht du.</p>'}</div>`;
+      }
+      if (voted) return `${top()}<div class="mid">${head}<p>Antwort abgegeben. Schau auf den Fernseher.</p></div>`;
+      if (pt.kind === 'eher') return `${top()}<div class="mid" style="justify-content:flex-start">${head}<div class="givegrid">${S.players.filter(x => x.on).map(x => `<button data-party="${x.id}" style="--c:${x.color}">${x.id === me ? 'Ich' : esc(x.name)}</button>`).join('')}</div></div>`;
+      return `${top()}<div class="mid" style="justify-content:flex-start">${head}<div class="yn"><button data-yn="1" style="background:var(--pink)">Hab ich schon</button><button data-yn="0" style="background:var(--mint)">Noch nie</button></div><p>Sei ehrlich! Wer es schon gemacht hat, trinkt.</p></div>`;
     }
     case 'card': {
       const c = S.card;
@@ -147,11 +160,11 @@ function key() {
   if (needName || !me) return 'name';
   if (!S) return 'none';
   const m = S.mini;
-  return [S.phase, S.round, S.card && S.card.title, S.give && S.give.left, S.give && S.give.alloc[me], S.q && S.q.id, S.qi, S.answered.includes(me), S.votes && S.votes[me], m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn, m && m.guessed && m.guessed.includes(me), m && m.tap && JSON.stringify(m.tap[me] || null), myP() && myP().name].join('|');
+  return [S.phase, S.round, S.party && S.party.text, S.party && S.party.step, S.party && S.party.voted.includes(me), S.teams, myP() && myP().team, S.teams && S.players.map(x => x.team).join(), S.card && S.card.title, S.give && S.give.left, S.give && S.give.alloc[me], S.q && S.q.id, S.qi, S.answered.includes(me), S.votes && S.votes[me], m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn, m && m.guessed && m.guessed.includes(me), m && m.tap && JSON.stringify(m.tap[me] || null), myP() && myP().name].join('|');
 }
 
 let lastGroup = null;
-function group() { if (!S) return ''; const m = S.mini; return [S.phase, S.round, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|'); }
+function group() { if (!S) return ''; const m = S.mini; return [S.phase, S.round, S.party && S.party.text, S.party && S.party.step, S.card && S.card.title, S.give && S.give.from, S.q && S.q.id, m && m.type, m && m.step, m && m.idx, m && m.r, m && m.turn].join('|'); }
 
 function render(force) {
   const k = key();
@@ -188,6 +201,9 @@ document.addEventListener('click', e => {
   if (!b) return;
   if (b.dataset.vote != null) { sock.emit('vote', +b.dataset.vote); vib(20); }
   else if (b.dataset.give) { sock.emit('give', b.dataset.give); vib(30); }
+  else if (b.dataset.party) { sock.emit('party', b.dataset.party); vib(30); }
+  else if (b.dataset.yn != null) { sock.emit('party', b.dataset.yn === '1'); vib(30); }
+  else if (b.dataset.team != null) { sock.emit('team', +b.dataset.team); vib(20); }
   else if (b.dataset.ans != null) { local.ans = +b.dataset.ans; local.qid = S.q.id; sock.emit('answer', +b.dataset.ans); vib(30); }
   else if (b.dataset.col) { local.col = b.dataset.col; document.querySelectorAll('[data-col]').forEach(x => x.setAttribute('aria-pressed', x === b)); }
   else if (b.dataset.w) { local.w = +b.dataset.w; }

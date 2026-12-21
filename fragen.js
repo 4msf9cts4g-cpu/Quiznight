@@ -1,873 +1,609 @@
-// Bearbeitbar: Inhalte für QuizNacht
+// Bearbeitbar: Quizfragen für QuizNacht
+// Aufbau: ["Frage", "richtige Antwort", "falsch 1", "falsch 2", "falsch 3"]
 window.QN_FRAGEN = {
- "Allgemeinwissen": [
+ "Prost-Wissen": [
   [
-   "Wie viele Tage hat ein Schaltjahr?",
-   "366",
-   "365",
-   "364",
-   "367"
-  ],
-  [
-   "Welche Farbe entsteht, wenn man Blau und Gelb mischt?",
-   "Grün",
-   "Lila",
-   "Orange",
-   "Braun"
-  ],
-  [
-   "Welches Tier ist auf der deutschen 1-Euro-Münze?",
-   "Adler",
-   "Löwe",
-   "Bär",
-   "Eule"
-  ],
-  [
-   "Wie viele Karten hat ein Skatblatt?",
-   "32",
-   "52",
-   "36",
-   "40"
-  ],
-  [
-   "Welcher Wochentag ist nach dem Gott Donar (Thor) benannt?",
-   "Donnerstag",
-   "Dienstag",
-   "Freitag",
-   "Mittwoch"
-  ],
-  [
-   "Wie viel Karat hat reines Gold?",
-   "24",
-   "18",
-   "22",
-   "14"
-  ],
-  [
-   "Wie nennt man die Angst vor Spinnen?",
-   "Arachnophobie",
-   "Klaustrophobie",
-   "Akrophobie",
-   "Agoraphobie"
-  ],
-  [
-   "Welche dieser Zahlen ist eine Primzahl?",
-   "17",
-   "21",
-   "27",
-   "15"
-  ],
-  [
-   "Wie viele Nullen hat eine Million?",
-   "6",
-   "5",
-   "7",
-   "9"
-  ],
-  [
-   "Wie viele Felder hat ein Schachbrett?",
-   "64",
-   "81",
-   "49",
-   "100"
-  ],
-  [
-   "Was misst ein Barometer?",
-   "Luftdruck",
-   "Temperatur",
-   "Luftfeuchtigkeit",
-   "Windstärke"
-  ],
-  [
-   "Wie heißt die Währung in Japan?",
-   "Yen",
-   "Won",
-   "Yuan",
-   "Baht"
-  ]
- ],
- "Geografie": [
-  [
-   "Was ist die Hauptstadt von Kanada?",
-   "Ottawa",
-   "Toronto",
-   "Vancouver",
-   "Montreal"
-  ],
-  [
-   "Welches ist das flächenmäßig größte Land der Erde?",
-   "Russland",
-   "Kanada",
-   "China",
-   "USA"
-  ],
-  [
-   "Welcher Ozean ist der größte?",
-   "Pazifik",
-   "Atlantik",
-   "Indischer Ozean",
-   "Arktischer Ozean"
-  ],
-  [
-   "Was ist die Hauptstadt von Norwegen?",
-   "Oslo",
-   "Stockholm",
-   "Helsinki",
-   "Kopenhagen"
-  ],
-  [
-   "In welchem Land liegt Porto?",
-   "Portugal",
-   "Spanien",
-   "Italien",
-   "Brasilien"
-  ],
-  [
-   "Welcher Berg ist der höchste der Welt?",
-   "Mount Everest",
-   "K2",
-   "Kilimandscharo",
-   "Mont Blanc"
-  ],
-  [
-   "Durch welche Stadt fließt die Themse?",
-   "London",
-   "Paris",
-   "Dublin",
-   "Edinburgh"
-  ],
-  [
-   "Welches Land in Afrika hat die meisten Einwohner?",
-   "Nigeria",
-   "Ägypten",
-   "Äthiopien",
-   "Südafrika"
-  ],
-  [
-   "Was ist die Hauptstadt der Türkei?",
-   "Ankara",
-   "Istanbul",
-   "Izmir",
-   "Antalya"
-  ],
-  [
-   "Welches Meer liegt zwischen Europa und Afrika?",
-   "Mittelmeer",
-   "Rotes Meer",
-   "Schwarzes Meer",
-   "Nordsee"
-  ],
-  [
-   "Was ist die Hauptstadt von Australien?",
-   "Canberra",
-   "Sydney",
-   "Melbourne",
-   "Perth"
-  ],
-  [
-   "Welches Land hat die Form eines Stiefels?",
-   "Italien",
+   "Aus welchem Land kommt Ouzo?",
    "Griechenland",
-   "Portugal",
-   "Kroatien"
-  ]
- ],
- "Geschichte": [
-  [
-   "In welchem Jahr fiel die Berliner Mauer?",
-   "1989",
-   "1990",
-   "1987",
-   "1991"
-  ],
-  [
-   "Wer war der erste Bundeskanzler der Bundesrepublik?",
-   "Konrad Adenauer",
-   "Willy Brandt",
-   "Ludwig Erhard",
-   "Helmut Schmidt"
-  ],
-  [
-   "In welchem Jahr landeten erstmals Menschen auf dem Mond?",
-   "1969",
-   "1965",
-   "1972",
-   "1959"
-  ],
-  [
-   "Welches Schiff sank 1912 auf seiner Jungfernfahrt?",
-   "Titanic",
-   "Lusitania",
-   "Bismarck",
-   "Queen Mary"
-  ],
-  [
-   "Wer entwickelte in Europa den Buchdruck mit beweglichen Lettern?",
-   "Johannes Gutenberg",
-   "Martin Luther",
-   "Albrecht Dürer",
-   "Leonardo da Vinci"
-  ],
-  [
-   "Wer war der erste Mensch im Weltall?",
-   "Juri Gagarin",
-   "Neil Armstrong",
-   "Buzz Aldrin",
-   "John Glenn"
-  ],
-  [
-   "In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?",
-   "1949",
-   "1945",
-   "1955",
-   "1961"
-  ],
-  [
-   "Welche Stadt war vor der Wiedervereinigung Regierungssitz der BRD?",
-   "Bonn",
-   "Frankfurt",
-   "Köln",
-   "Hamburg"
-  ],
-  [
-   "Welcher Pharao wurde durch sein fast unberührtes Grab berühmt?",
-   "Tutanchamun",
-   "Ramses II.",
-   "Cheops",
-   "Echnaton"
-  ],
-  [
-   "Wann wurde der Euro als Bargeld eingeführt?",
-   "2002",
-   "1999",
-   "2000",
-   "2004"
-  ],
-  [
-   "Wer veröffentlichte 1517 seine 95 Thesen?",
-   "Martin Luther",
-   "Johannes Calvin",
-   "Huldrych Zwingli",
-   "Thomas Müntzer"
-  ],
-  [
-   "Welches Weltwunder steht noch heute?",
-   "Pyramiden von Gizeh",
-   "Koloss von Rhodos",
-   "Leuchtturm von Alexandria",
-   "Hängende Gärten von Babylon"
-  ]
- ],
- "Sport": [
-  [
-   "Wie oft wurde die deutsche Männer-Nationalmannschaft Fußball-Weltmeister?",
-   "4",
-   "3",
-   "5",
-   "2"
-  ],
-  [
-   "Wie lang ist ein Marathon?",
-   "42,195 km",
-   "40 km",
-   "42 km",
-   "45,5 km"
-  ],
-  [
-   "In welcher Sportart gibt es einen Touchdown?",
-   "American Football",
-   "Rugby",
-   "Baseball",
-   "Eishockey"
-  ],
-  [
-   "Wie viele Ringe hat das olympische Symbol?",
-   "5",
-   "4",
-   "6",
-   "7"
-  ],
-  [
-   "Welcher Verein spielt im Weserstadion?",
-   "Werder Bremen",
-   "Hamburger SV",
-   "VfL Wolfsburg",
-   "Hannover 96"
-  ],
-  [
-   "Wie viele Punkte zählt ein Wurf hinter der Dreierlinie im Basketball?",
-   "3",
-   "2",
-   "4",
-   "1"
-  ],
-  [
-   "Wie heißt das berühmte Rasen-Tennisturnier in London?",
-   "Wimbledon",
-   "Roland Garros",
-   "US Open",
-   "Australian Open"
-  ],
-  [
-   "Wie viele Löcher hat eine normale Golfrunde?",
-   "18",
-   "9",
-   "12",
-   "20"
-  ],
-  [
-   "In welcher Sportart wird der Stanley Cup vergeben?",
-   "Eishockey",
-   "Basketball",
-   "Baseball",
-   "American Football"
-  ],
-  [
-   "Welches Land gewann die Fußball-WM 2022?",
-   "Argentinien",
-   "Frankreich",
-   "Brasilien",
-   "Kroatien"
-  ],
-  [
-   "Wie viele Spieler einer Mannschaft stehen beim Volleyball auf dem Feld?",
-   "6",
-   "5",
-   "7",
-   "8"
-  ],
-  [
-   "Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?",
-   "90",
-   "80",
-   "100",
-   "120"
-  ]
- ],
- "Musik": [
-  [
-   "Welche Band sang „Bohemian Rhapsody“?",
-   "Queen",
-   "The Beatles",
-   "ABBA",
-   "Pink Floyd"
-  ],
-  [
-   "Aus welchem Land kommt ABBA?",
-   "Schweden",
-   "Norwegen",
-   "Dänemark",
-   "Finnland"
-  ],
-  [
-   "Wie viele Tasten hat ein klassisches Klavier?",
-   "88",
-   "76",
-   "92",
-   "64"
-  ],
-  [
-   "Wer sang „Atemlos durch die Nacht“?",
-   "Helene Fischer",
-   "Andrea Berg",
-   "Vanessa Mai",
-   "Beatrice Egli"
-  ],
-  [
-   "Wer komponierte „Eine kleine Nachtmusik“?",
-   "Mozart",
-   "Beethoven",
-   "Bach",
-   "Haydn"
-  ],
-  [
-   "Welche Band stammt aus Liverpool?",
-   "The Beatles",
-   "The Rolling Stones",
-   "Oasis",
-   "Queen"
-  ],
-  [
-   "Wer wird „King of Pop“ genannt?",
-   "Michael Jackson",
-   "Elvis Presley",
-   "Prince",
-   "Justin Timberlake"
-  ],
-  [
-   "Wie viele Saiten hat eine Geige?",
-   "4",
-   "5",
-   "6",
-   "3"
-  ],
-  [
-   "Wer sang „99 Luftballons“?",
-   "Nena",
-   "Nina Hagen",
-   "Sandra",
-   "Ina Deter"
-  ],
-  [
-   "Aus welcher Stadt kommen die Toten Hosen?",
-   "Düsseldorf",
-   "Köln",
-   "Berlin",
-   "Hamburg"
-  ],
-  [
-   "Wer sang „Last Christmas“?",
-   "Wham!",
-   "Mariah Carey",
-   "Queen",
-   "Elton John"
-  ],
-  [
-   "Welches Instrument spielt ein Drummer?",
-   "Schlagzeug",
-   "Bass",
-   "Keyboard",
-   "Trompete"
-  ]
- ],
- "Film & TV": [
-  [
-   "Wie heißt der Butler in „Dinner for One“?",
-   "James",
-   "Jeeves",
-   "Alfred",
-   "Sebastian"
-  ],
-  [
-   "Welcher Film gewann 1998 elf Oscars?",
-   "Titanic",
-   "Forrest Gump",
-   "Der Pate",
-   "Gladiator"
-  ],
-  [
-   "In welcher Stadt spielt die Serie „Friends“?",
-   "New York",
-   "Los Angeles",
-   "Chicago",
-   "Boston"
-  ],
-  [
-   "Wer moderierte „Wetten, dass..?“ am längsten?",
-   "Thomas Gottschalk",
-   "Frank Elstner",
-   "Markus Lanz",
-   "Wolfgang Lippert"
-  ],
-  [
-   "Wer spielte Captain Jack Sparrow?",
-   "Johnny Depp",
-   "Orlando Bloom",
-   "Brad Pitt",
-   "Leonardo DiCaprio"
-  ],
-  [
-   "Welche Pille schluckt Neo in „Matrix“?",
-   "Die rote",
-   "Die blaue",
-   "Die grüne",
-   "Die gelbe"
-  ],
-  [
-   "Gegen wen traten die Kandidaten bei „Schlag den Raab“ an?",
-   "Stefan Raab",
-   "Elton",
-   "Joko Winterscheidt",
-   "Klaas Heufer-Umlauf"
-  ],
-  [
-   "Wie heißen die kleinen gelben Helfer von Gru?",
-   "Minions",
-   "Schlümpfe",
-   "Gremlins",
-   "Ewoks"
-  ],
-  [
-   "In welcher Stadt lebt die Familie Simpson?",
-   "Springfield",
-   "Shelbyville",
-   "Quahog",
-   "South Park"
-  ],
-  [
-   "Wie heißt der Zauberschüler mit der Blitznarbe?",
-   "Harry Potter",
-   "Frodo Beutlin",
-   "Percy Jackson",
-   "Luke Skywalker"
-  ],
-  [
-   "Welchen Geburtstag feiert Miss Sophie in „Dinner for One“?",
-   "Ihren 90.",
-   "Ihren 80.",
-   "Ihren 100.",
-   "Ihren 75."
-  ],
-  [
-   "Wie heißt der Film „Der weiße Hai“ im englischen Original?",
-   "Jaws",
-   "Shark",
-   "Teeth",
-   "Deep Blue"
-  ]
- ],
- "Essen & Trinken": [
-  [
-   "Aus welchem Land stammt die Paella?",
-   "Spanien",
+   "Türkei",
    "Italien",
-   "Portugal",
-   "Mexiko"
+   "Zypern"
   ],
   [
-   "Was ist die Hauptzutat von Hummus?",
-   "Kichererbsen",
-   "Linsen",
-   "Bohnen",
-   "Erbsen"
-  ],
-  [
-   "Was isst man in Bremen traditionell zum Grünkohl?",
-   "Pinkel",
-   "Weißwurst",
-   "Leberkäse",
-   "Currywurst"
-  ],
-  [
-   "Woraus wird Tequila hergestellt?",
-   "Agave",
+   "Woraus wird Rum hergestellt?",
    "Zuckerrohr",
    "Kartoffeln",
-   "Mais"
+   "Gerste",
+   "Agave"
   ],
   [
-   "Aus welchem Land kommt der Gouda?",
-   "Niederlande",
-   "Belgien",
-   "Dänemark",
-   "Schweiz"
-  ],
-  [
-   "Welche Nuss steckt in Marzipan?",
-   "Mandel",
-   "Haselnuss",
-   "Walnuss",
-   "Cashew"
-  ],
-  [
-   "Welcher Kaffee hat viel aufgeschäumte Milch?",
-   "Cappuccino",
-   "Ristretto",
-   "Espresso",
-   "Lungo"
-  ],
-  [
-   "Welches Gewürz gilt als das teuerste der Welt?",
-   "Safran",
-   "Vanille",
-   "Zimt",
-   "Kardamom"
-  ],
-  [
-   "Aus welcher Frucht macht man Guacamole?",
-   "Avocado",
-   "Mango",
+   "Was gehört NICHT in einen klassischen Mojito?",
+   "Orangensaft",
+   "Minze",
    "Limette",
-   "Papaya"
+   "Rum"
   ],
   [
-   "Was wird bei der Feuerzangenbowle angezündet?",
-   "Ein rumgetränkter Zuckerhut",
-   "Eine Zimtstange",
-   "Ein Bratapfel",
-   "Eine Orange"
+   "Welcher Cocktail besteht aus Wodka, Ginger Beer und Limette?",
+   "Moscow Mule",
+   "Cuba Libre",
+   "Sex on the Beach",
+   "White Russian"
   ],
   [
-   "Aus welchem Land kommt das Gericht Sushi?",
-   "Japan",
-   "China",
-   "Korea",
+   "Welche Beere gibt Gin seinen typischen Geschmack?",
+   "Wacholder",
+   "Holunder",
+   "Johannisbeere",
+   "Schlehe"
+  ],
+  [
+   "Welche drei Zutaten nennt das bayerische Reinheitsgebot von 1516?",
+   "Gerste, Hopfen, Wasser",
+   "Malz, Hefe, Wasser",
+   "Weizen, Hopfen, Hefe",
+   "Gerste, Zucker, Wasser"
+  ],
+  [
+   "Wie heißt das schmale Glas, aus dem man Kölsch trinkt?",
+   "Stange",
+   "Seidel",
+   "Pinte",
+   "Tulpe"
+  ],
+  [
+   "Was bestellt man in Bayern mit einem „Russ“?",
+   "Weißbier mit Zitronenlimo",
+   "Wodka mit Bier",
+   "Cola mit Weinbrand",
+   "Pils mit Kirschsaft"
+  ],
+  [
+   "Welche Sekt-Bezeichnung ist am trockensten?",
+   "Brut",
+   "Trocken",
+   "Halbtrocken",
+   "Mild"
+  ],
+  [
+   "Aus welcher Stadt kommt Jägermeister?",
+   "Wolfenbüttel",
+   "Hamburg",
+   "München",
+   "Braunschweig"
+  ],
+  [
+   "Welche Spirituose gehört in einen Caipirinha?",
+   "Cachaça",
+   "Tequila",
+   "Wodka",
+   "Gin"
+  ],
+  [
+   "Aus welchem Land kommt der Aperol?",
+   "Italien",
+   "Spanien",
+   "Frankreich",
+   "Österreich"
+  ]
+ ],
+ "Ballermann & Schlager": [
+  [
+   "Wer wird der „König von Mallorca“ genannt?",
+   "Jürgen Drews",
+   "Mickie Krause",
+   "DJ Ötzi",
+   "Peter Wackel"
+  ],
+  [
+   "Wer sang „Schatzi, schenk mir ein Foto“?",
+   "Mickie Krause",
+   "Jürgen Drews",
+   "Mia Julia",
+   "Ikke Hüftgold"
+  ],
+  [
+   "Welcher Sänger war für seine Freundschaftsbändchen bekannt?",
+   "Wolfgang Petry",
+   "Roland Kaiser",
+   "Matthias Reim",
+   "Howard Carpendale"
+  ],
+  [
+   "Wer sang „Ein Stern (der deinen Namen trägt)“?",
+   "DJ Ötzi & Nik P.",
+   "Andreas Gabalier",
+   "Helene Fischer",
+   "Die Amigos"
+  ],
+  [
+   "Wer landete den Hit „Cordula Grün“?",
+   "Josh.",
+   "Mark Forster",
+   "Mickie Krause",
+   "Tim Toupet"
+  ],
+  [
+   "An welchem Strandabschnitt liegt die berühmte Schinkenstraße?",
+   "Playa de Palma",
+   "Lloret de Mar",
+   "Ibiza-Stadt",
+   "Benidorm"
+  ],
+  [
+   "Wer sang „Das rote Pferd“?",
+   "Markus Becker",
+   "Mickie Krause",
+   "Peter Wackel",
+   "Michael Wendler"
+  ],
+  [
+   "Wer machte „Anton aus Tirol“ berühmt?",
+   "DJ Ötzi",
+   "Andreas Gabalier",
+   "Hansi Hinterseer",
+   "Mickie Krause"
+  ],
+  [
+   "Wer sang „Griechischer Wein“?",
+   "Udo Jürgens",
+   "Roy Black",
+   "Costa Cordalis",
+   "Rex Gildo"
+  ],
+  [
+   "Wer sang „Layla“, den Partyhit von 2022?",
+   "DJ Robin & Schürze",
+   "Ikke Hüftgold",
+   "Mia Julia",
+   "Julian Sommer"
+  ],
+  [
+   "Welche Band sang „Sierra Madre“?",
+   "Zillertaler Schürzenjäger",
+   "Kastelruther Spatzen",
+   "Die Flippers",
+   "Höhner"
+  ],
+  [
+   "Wer sang „Verdammt, ich lieb dich“?",
+   "Matthias Reim",
+   "Wolfgang Petry",
+   "Jürgen Drews",
+   "Bernhard Brink"
+  ]
+ ],
+ "Trash-TV": [
+  [
+   "In welchem Land wird das Dschungelcamp normalerweise gedreht?",
+   "Australien",
+   "Südafrika",
+   "Brasilien",
    "Thailand"
   ],
   [
-   "Welches Getränk ist ein Mix aus Bier und Limonade?",
-   "Radler",
-   "Weinschorle",
-   "Glühwein",
-   "Bowle"
+   "Was verteilt der Bachelor am Ende der Nacht?",
+   "Rosen",
+   "Ringe",
+   "Herzen",
+   "Küsse"
+  ],
+  [
+   "Welche Show sperrt Kandidaten in einen Container voller Kameras?",
+   "Big Brother",
+   "Das Sommerhaus der Stars",
+   "Promi Big Brother Island",
+   "Love Island"
+  ],
+  [
+   "In welcher Kuppelshow lernen sich Singles nackt kennen?",
+   "Adam sucht Eva",
+   "Love Island",
+   "Der Bachelor",
+   "Take Me Out"
+  ],
+  [
+   "Wer moderiert „Bauer sucht Frau“?",
+   "Inka Bause",
+   "Sonja Zietlow",
+   "Vera Int-Veen",
+   "Verona Pooth"
+  ],
+  [
+   "Welche Moderatorin führt seit der ersten Staffel durch das Dschungelcamp?",
+   "Sonja Zietlow",
+   "Inka Bause",
+   "Frauke Ludowig",
+   "Nazan Eckes"
+  ],
+  [
+   "Wer ist die Chefin von „Germany's Next Topmodel“?",
+   "Heidi Klum",
+   "Claudia Schiffer",
+   "Lena Gercke",
+   "Nadja Auermann"
+  ],
+  [
+   "Welcher Juror war jahrelang das Gesicht von DSDS?",
+   "Dieter Bohlen",
+   "Bruce Darnell",
+   "Thomas Anders",
+   "Detlef D! Soost"
+  ],
+  [
+   "In welcher Show müssen Paare auf einer Insel Verführungen widerstehen?",
+   "Temptation Island",
+   "Love Island",
+   "Ex on the Beach",
+   "Der Bachelor"
+  ],
+  [
+   "In welcher Show bekochen sich Hobbyköche gegenseitig zu Hause?",
+   "Das perfekte Dinner",
+   "Grill den Henssler",
+   "Kitchen Impossible",
+   "Die Kochprofis"
+  ],
+  [
+   "Wie heißen die Mutproben im Dschungelcamp?",
+   "Dschungelprüfungen",
+   "Buschtests",
+   "Ekelproben",
+   "Höllenrunden"
+  ],
+  [
+   "Wie nennt man den Gewinner des Dschungelcamps?",
+   "Dschungelkönig",
+   "Dschungelkaiser",
+   "Buschmeister",
+   "Lianenfürst"
   ]
  ],
- "Natur & Tiere": [
+ "Kurios & Unnütz": [
   [
-   "Wie viele Beine hat eine Spinne?",
+   "Welche Form hat der Kot eines Wombats?",
+   "Würfel",
+   "Kugel",
+   "Stern",
+   "Spirale"
+  ],
+  [
+   "Welche Farbe hat die Haut eines Eisbären unter dem Fell?",
+   "Schwarz",
+   "Weiß",
+   "Rosa",
+   "Grau"
+  ],
+  [
+   "Was sind Bananen botanisch gesehen?",
+   "Beeren",
+   "Nüsse",
+   "Steinobst",
+   "Kräuter"
+  ],
+  [
+   "Welches Land hat mehr Pyramiden als Ägypten?",
+   "Sudan",
+   "Mexiko",
+   "Peru",
+   "Marokko"
+  ],
+  [
+   "Welches Tier kann nicht springen?",
+   "Elefant",
+   "Nashorn",
+   "Giraffe",
+   "Flusspferd"
+  ],
+  [
+   "Was bezeichnet das Wort „Petrichor“?",
+   "Den Geruch von Regen auf trockener Erde",
+   "Die Angst vor Steinen",
+   "Einen Edelstein",
+   "Ein griechisches Gericht"
+  ],
+  [
+   "Welches Tier hat blaues Blut?",
+   "Oktopus",
+   "Delfin",
+   "Hai",
+   "Pinguin"
+  ],
+  [
+   "Wie viele Stunden am Tag kann ein Koala schlafen?",
+   "Bis zu 22",
+   "Bis zu 8",
+   "Bis zu 12",
+   "Bis zu 16"
+  ],
+  [
+   "Was sind Erdbeeren botanisch gesehen?",
+   "Sammelnussfrüchte",
+   "Beeren",
+   "Steinobst",
+   "Gemüse"
+  ],
+  [
+   "Wie viele Beine hat ein Hummer?",
+   "10",
    "8",
    "6",
-   "10",
    "12"
   ],
   [
-   "Welches ist das größte Tier der Erde?",
-   "Blauwal",
-   "Afrikanischer Elefant",
-   "Pottwal",
-   "Giraffe"
+   "Was hat ein Regenwurm gleich mehrfach?",
+   "Herzen",
+   "Gehirne",
+   "Augen",
+   "Mägen"
   ],
   [
-   "Wie viele Herzen hat ein Oktopus?",
-   "3",
-   "1",
-   "2",
-   "4"
-  ],
-  [
-   "Welcher Vogel kann rückwärts fliegen?",
-   "Kolibri",
-   "Spatz",
-   "Schwalbe",
-   "Specht"
-  ],
-  [
-   "Was frisst ein Großer Panda hauptsächlich?",
-   "Bambus",
-   "Eukalyptus",
-   "Fisch",
-   "Beeren"
-  ],
-  [
-   "Wie nennt man ein männliches Schwein?",
-   "Eber",
-   "Bulle",
-   "Hengst",
-   "Bock"
-  ],
-  [
-   "Welches ist das schnellste Landtier?",
-   "Gepard",
-   "Löwe",
-   "Antilope",
-   "Windhund"
-  ],
-  [
-   "Wie heißt der Vorgang, bei dem Pflanzen aus Licht Energie gewinnen?",
-   "Photosynthese",
-   "Osmose",
-   "Fermentation",
-   "Zellteilung"
-  ],
-  [
-   "Welches Säugetier legt Eier?",
-   "Schnabeltier",
-   "Delfin",
-   "Fledermaus",
-   "Biber"
-  ],
-  [
-   "Wie lange ist eine Elefantenkuh ungefähr trächtig?",
-   "22 Monate",
-   "9 Monate",
-   "12 Monate",
-   "36 Monate"
-  ],
-  [
-   "Wie nennt man ein Känguru-Baby?",
-   "Joey",
-   "Kitz",
-   "Welpe",
-   "Fohlen"
-  ],
-  [
-   "Welches Tier ist das Wappentier von Berlin?",
-   "Bär",
-   "Adler",
-   "Löwe",
-   "Hirsch"
+   "Wie heißt die Angst vor langen Wörtern?",
+   "Hippopotomonstrosesquippedaliophobie",
+   "Logophobie",
+   "Verbophobie",
+   "Megalexiphobie"
   ]
  ],
- "Wissenschaft & Technik": [
+ "Körper & Peinlichkeiten": [
   [
-   "Welches Element hat das chemische Symbol O?",
-   "Sauerstoff",
-   "Gold",
-   "Osmium",
-   "Ozon"
+   "Wie oft pupst ein Mensch ungefähr am Tag?",
+   "Etwa 15 Mal",
+   "Etwa 2 Mal",
+   "Etwa 50 Mal",
+   "Etwa 100 Mal"
   ],
   [
-   "Welcher Planet ist der Sonne am nächsten?",
-   "Merkur",
-   "Venus",
-   "Mars",
-   "Erde"
+   "Was ist der „Musikantenknochen“ in Wirklichkeit?",
+   "Ein Nerv",
+   "Ein Knochen",
+   "Eine Sehne",
+   "Ein Muskel"
   ],
   [
-   "Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe?",
-   "100",
-   "90",
-   "110",
-   "120"
+   "Was ist Schluckauf medizinisch gesehen?",
+   "Ein Zwerchfellkrampf",
+   "Ein Magenkrampf",
+   "Eine Halsentzündung",
+   "Luft in der Lunge"
   ],
   [
-   "Wofür steht „WWW“?",
-   "World Wide Web",
-   "Wide World Web",
-   "World Web Wide",
-   "Web World Wide"
+   "Wie heißt der Kater nach zu viel Alkohol im Fachjargon?",
+   "Veisalgie",
+   "Hangoveritis",
+   "Alkoholose",
+   "Katerismus"
   ],
   [
-   "Wer stellte die Relativitätstheorie auf?",
-   "Albert Einstein",
-   "Isaac Newton",
-   "Nikola Tesla",
-   "Stephen Hawking"
+   "Was wächst schneller?",
+   "Fingernägel",
+   "Fußnägel",
+   "Beide gleich",
+   "Wimpern"
   ],
   [
-   "Welcher Planet heißt „der Rote Planet“?",
-   "Mars",
-   "Jupiter",
-   "Venus",
-   "Saturn"
+   "Wie viele Haare verliert ein Mensch normalerweise pro Tag?",
+   "50 bis 100",
+   "1 bis 5",
+   "500 bis 1.000",
+   "Gar keine"
   ],
   [
-   "Wie viele Planeten hat unser Sonnensystem?",
-   "8",
-   "9",
-   "7",
-   "10"
+   "Wie hoch ist der Wasseranteil im Körper eines Erwachsenen ungefähr?",
+   "60 Prozent",
+   "30 Prozent",
+   "80 Prozent",
+   "95 Prozent"
   ],
   [
-   "Wofür steht H₂O?",
-   "Wasser",
-   "Wasserstoff",
-   "Salz",
-   "Sauerstoff"
+   "Warum bekommt man Gänsehaut?",
+   "Winzige Muskeln richten die Haare auf",
+   "Die Haut zieht sich durch Kälte zusammen",
+   "Das Blut fließt schneller",
+   "Die Poren schließen sich"
   ],
   [
-   "Welches Gas nehmen Pflanzen bei der Photosynthese auf?",
-   "Kohlendioxid",
-   "Sauerstoff",
-   "Stickstoff",
-   "Helium"
+   "Welches Organ ist das größte des Menschen?",
+   "Die Haut",
+   "Die Leber",
+   "Die Lunge",
+   "Der Darm"
   ],
   [
-   "Wie schnell ist Licht ungefähr?",
-   "300.000 km/s",
-   "30.000 km/s",
-   "3.000 km/s",
-   "1.000.000 km/s"
+   "Wie viele Knochen hat ein erwachsener Mensch?",
+   "206",
+   "106",
+   "306",
+   "156"
   ],
   [
-   "Welche Firma brachte 2007 das erste iPhone heraus?",
-   "Apple",
-   "Samsung",
-   "Nokia",
-   "Google"
+   "Wovon bekommt man einen „Gehirnfrost“?",
+   "Von sehr Kaltem",
+   "Von zu viel Alkohol",
+   "Von Schlafmangel",
+   "Von scharfem Essen"
   ],
   [
-   "Welches ist das härteste natürliche Material?",
-   "Diamant",
-   "Granit",
-   "Stahl",
-   "Quarz"
+   "Wie viel Zeit seines Lebens verbringt ein Mensch ungefähr mit Schlafen?",
+   "Etwa ein Drittel",
+   "Etwa ein Zehntel",
+   "Etwa die Hälfte",
+   "Etwa ein Fünftel"
   ]
  ],
- "Deutschland": [
+ "90er & 2000er": [
   [
-   "Wie viele Bundesländer hat Deutschland?",
-   "16",
-   "15",
-   "14",
-   "17"
+   "Wie hieß das virtuelle Haustier zum Umhängen?",
+   "Tamagotchi",
+   "Furby",
+   "Pokémon",
+   "Digimon"
   ],
   [
-   "Welche ist die größte Stadt Deutschlands?",
-   "Berlin",
-   "Hamburg",
-   "München",
-   "Köln"
+   "Welche Band sang „Wannabe“?",
+   "Spice Girls",
+   "No Angels",
+   "Destiny's Child",
+   "All Saints"
   ],
   [
-   "Welcher ist der höchste Berg Deutschlands?",
-   "Zugspitze",
-   "Watzmann",
-   "Feldberg",
-   "Brocken"
+   "Welches Handy galt als unzerstörbar?",
+   "Nokia 3310",
+   "Motorola Razr",
+   "Siemens S35",
+   "Sony Ericsson T610"
   ],
   [
-   "In welchem Bundesland steht Schloss Neuschwanstein?",
-   "Bayern",
-   "Baden-Württemberg",
-   "Thüringen",
-   "Sachsen"
+   "Wie hieß das Handyspiel mit der wachsenden Linie?",
+   "Snake",
+   "Tetris",
+   "Pong",
+   "Pac-Man"
   ],
   [
-   "Was ist die Landeshauptstadt von Niedersachsen?",
-   "Hannover",
-   "Braunschweig",
-   "Oldenburg",
-   "Osnabrück"
+   "Wer gewann 2002 die erste Staffel von DSDS?",
+   "Alexander Klaws",
+   "Daniel Küblböck",
+   "Mark Medlock",
+   "Juliette Schoppmann"
   ],
   [
-   "Welcher Fluss fließt durch Dresden?",
-   "Elbe",
-   "Oder",
-   "Spree",
-   "Saale"
+   "Welche Girlgroup entstand 2000 bei „Popstars“?",
+   "No Angels",
+   "Monrose",
+   "Tic Tac Toe",
+   "Preluders"
   ],
   [
-   "An welchem Tag ist der Tag der Deutschen Einheit?",
-   "3. Oktober",
-   "9. November",
-   "1. Mai",
-   "17. Juni"
+   "Welcher Messenger machte „Uh-oh“, wenn eine Nachricht kam?",
+   "ICQ",
+   "MSN",
+   "Skype",
+   "AIM"
   ],
   [
-   "Welche ist die größte deutsche Insel?",
-   "Rügen",
-   "Usedom",
-   "Sylt",
-   "Fehmarn"
+   "Welche Boyband sang „Everybody (Backstreet's Back)“?",
+   "Backstreet Boys",
+   "*NSYNC",
+   "Take That",
+   "Boyzone"
   ],
   [
-   "Wie heißt das deutsche Parlament?",
-   "Bundestag",
-   "Bundesrat",
-   "Landtag",
-   "Reichstag"
+   "Welche Kinderserie zeigte vier bunte Wesen mit Bildschirm im Bauch?",
+   "Teletubbies",
+   "Die Sendung mit der Maus",
+   "Bob der Baumeister",
+   "Sesamstraße"
   ],
   [
-   "Welche Stadt liegt an der Weser?",
-   "Bremen",
-   "Hamburg",
-   "Kiel",
-   "Lübeck"
+   "In welchem Jahr kam der erste Harry-Potter-Film ins Kino?",
+   "2001",
+   "1999",
+   "2003",
+   "2005"
   ],
   [
-   "In welcher Stadt findet das Oktoberfest statt?",
-   "München",
-   "Nürnberg",
-   "Stuttgart",
-   "Augsburg"
+   "Wer moderiert seit 1999 „Wer wird Millionär?“?",
+   "Günther Jauch",
+   "Thomas Gottschalk",
+   "Jörg Pilawa",
+   "Kai Pflaume"
   ],
   [
-   "Welche Farben hat die deutsche Flagge von oben nach unten?",
-   "Schwarz, Rot, Gold",
-   "Rot, Schwarz, Gold",
-   "Schwarz, Gold, Rot",
-   "Gold, Rot, Schwarz"
+   "Welches Spiel auf dem Game Boy wurde mit fallenden Blöcken berühmt?",
+   "Tetris",
+   "Snake",
+   "Super Mario",
+   "Pokémon"
   ]
  ],
- "Silvester & Feiertage": [
+ "Wer bin ich?": [
   [
-   "Wie heißt Silvester in Schottland?",
-   "Hogmanay",
-   "Burns Night",
-   "Samhain",
-   "Beltane"
+   "Ich komme aus Österreich, war Mr. Universum und Gouverneur von Kalifornien.",
+   "Arnold Schwarzenegger",
+   "Sylvester Stallone",
+   "Christoph Waltz",
+   "Niki Lauda"
   ],
+  [
+   "Ich schoss Deutschland 2014 im Finale zum WM-Titel.",
+   "Mario Götze",
+   "Thomas Müller",
+   "André Schürrle",
+   "Miroslav Klose"
+  ],
+  [
+   "Ich gewann mit 17 Jahren Wimbledon, das war 1985.",
+   "Boris Becker",
+   "Michael Stich",
+   "Steffi Graf",
+   "Roger Federer"
+  ],
+  [
+   "Ich komme aus Barbados und sang „Umbrella“.",
+   "Rihanna",
+   "Beyoncé",
+   "Shakira",
+   "Nicki Minaj"
+  ],
+  [
+   "Ich wurde siebenmal Formel-1-Weltmeister und komme aus Kerpen.",
+   "Michael Schumacher",
+   "Sebastian Vettel",
+   "Nico Rosberg",
+   "Ralf Schumacher"
+  ],
+  [
+   "Ich bin eine gelbe Comicfigur, arbeite im Atomkraftwerk und liebe Donuts.",
+   "Homer Simpson",
+   "Peter Griffin",
+   "SpongeBob",
+   "Fred Feuerstein"
+  ],
+  [
+   "Ich habe „Schlag den Raab“ erfunden und moderierte „TV total“.",
+   "Stefan Raab",
+   "Elton",
+   "Oliver Pocher",
+   "Joko Winterscheidt"
+  ],
+  [
+   "Ich gewann 2010 den Eurovision Song Contest für Deutschland.",
+   "Lena",
+   "Nicole",
+   "Sarah Connor",
+   "Michelle"
+  ],
+  [
+   "Ich bin Torwart, wurde 2014 Weltmeister und werde „Manu“ genannt.",
+   "Manuel Neuer",
+   "Oliver Kahn",
+   "Marc-André ter Stegen",
+   "Jens Lehmann"
+  ],
+  [
+   "Ich war die erste Bundeskanzlerin Deutschlands.",
+   "Angela Merkel",
+   "Ursula von der Leyen",
+   "Annalena Baerbock",
+   "Andrea Nahles"
+  ],
+  [
+   "Ich moderierte jahrzehntelang „Wetten, dass..?“ und trage gern schrille Outfits.",
+   "Thomas Gottschalk",
+   "Frank Elstner",
+   "Markus Lanz",
+   "Michelle Hunziker"
+  ],
+  [
+   "Ich bin ein Zauberer mit Blitznarbe auf der Stirn.",
+   "Harry Potter",
+   "Gandalf",
+   "Merlin",
+   "Doctor Strange"
+  ]
+ ],
+ "Silvester weltweit": [
   [
    "Was isst man in Spanien zu den zwölf Glockenschlägen?",
    "12 Weintrauben",
@@ -876,60 +612,18 @@ window.QN_FRAGEN = {
    "12 Datteln"
   ],
   [
-   "Nach wem ist Silvester benannt?",
-   "Papst Silvester I.",
-   "Einem römischen Kaiser",
-   "Dem Erfinder des Feuerwerks",
-   "Einem Kölner Heiligen"
+   "Von wo springen die Dänen um Mitternacht ins neue Jahr?",
+   "Von einem Stuhl",
+   "Von einer Brücke",
+   "Ins Meer",
+   "Vom Dach"
   ],
   [
-   "In welchem Land wurde das Feuerwerk vermutlich erfunden?",
-   "China",
-   "Indien",
-   "Italien",
-   "Japan"
-  ],
-  [
-   "Welches Land begrüßt als eines der ersten das neue Jahr?",
-   "Kiribati",
-   "Japan",
-   "Neuseeland",
-   "Australien"
-  ],
-  [
-   "Welches Glückssymbol gibt es an Silvester oft aus Marzipan?",
-   "Schwein",
-   "Hase",
-   "Katze",
-   "Frosch"
-  ],
-  [
-   "Wie hieß der Brauch, bei dem man aus geschmolzenem Metall die Zukunft deutet?",
-   "Bleigießen",
-   "Wachsziehen",
-   "Zinnritzen",
-   "Kupferlesen"
-  ],
-  [
-   "Welcher Feiertag ist der erste des Jahres in ganz Deutschland?",
-   "Neujahr",
-   "Heilige Drei Könige",
-   "Karfreitag",
-   "Rosenmontag"
-  ],
-  [
-   "Wo fällt an Silvester der berühmte „Ball Drop“?",
-   "Times Square, New York",
-   "Las Vegas Strip",
-   "Hollywood",
-   "Chicago"
-  ],
-  [
-   "Wie viele Glockenschläge hört man um Mitternacht?",
-   "12",
-   "10",
-   "24",
-   "1"
+   "Was werfen die Dänen an Silvester gegen die Türen von Freunden?",
+   "Alte Teller",
+   "Eier",
+   "Konfetti",
+   "Kartoffeln"
   ],
   [
    "Welche Farbe Unterwäsche trägt man in Italien an Silvester für Glück?",
@@ -939,97 +633,404 @@ window.QN_FRAGEN = {
    "Grün"
   ],
   [
-   "Welcher Sketch läuft an Silvester traditionell im deutschen Fernsehen?",
-   "Dinner for One",
-   "Ekel Alfred",
-   "Loriots Weihnachten",
-   "Mr. Bean"
+   "Welche Kleidungsfarbe tragen viele Brasilianer an Silvester?",
+   "Weiß",
+   "Schwarz",
+   "Rot",
+   "Gelb"
+  ],
+  [
+   "Was verbrennt man in Ecuador um Mitternacht?",
+   "Puppen",
+   "Alte Schuhe",
+   "Briefe",
+   "Weihnachtsbäume"
+  ],
+  [
+   "Wie heißt Silvester in Schottland?",
+   "Hogmanay",
+   "Burns Night",
+   "Samhain",
+   "Beltane"
+  ],
+  [
+   "Welches Land begrüßt als eines der ersten das neue Jahr?",
+   "Kiribati",
+   "Japan",
+   "Neuseeland",
+   "Australien"
+  ],
+  [
+   "Wo fällt an Silvester der berühmte „Ball Drop“?",
+   "Times Square, New York",
+   "Las Vegas Strip",
+   "Hollywood",
+   "Chicago"
+  ],
+  [
+   "Nach wem ist Silvester benannt?",
+   "Papst Silvester I.",
+   "Einem römischen Kaiser",
+   "Dem Erfinder des Feuerwerks",
+   "Einem Kölner Heiligen"
+  ],
+  [
+   "Welches Glückssymbol gibt es an Silvester oft aus Marzipan?",
+   "Schwein",
+   "Hase",
+   "Katze",
+   "Frosch"
+  ],
+  [
+   "Welchen Geburtstag feiert Miss Sophie in „Dinner for One“?",
+   "Ihren 90.",
+   "Ihren 80.",
+   "Ihren 100.",
+   "Ihren 75."
   ]
  ],
- "Bremen & der Norden": [
+ "Fast Food & Snacks": [
   [
-   "Welche Tiere sind die Bremer Stadtmusikanten?",
-   "Esel, Hund, Katze, Hahn",
-   "Pferd, Hund, Katze, Huhn",
-   "Esel, Schaf, Katze, Hahn",
-   "Kuh, Hund, Katze, Gans"
+   "Wofür steht „KFC“?",
+   "Kentucky Fried Chicken",
+   "King's Fried Chicken",
+   "Kansas Fast Chicken",
+   "Kentucky Food Company"
   ],
   [
-   "Wie heißt die große Statue auf dem Bremer Marktplatz?",
-   "Roland",
-   "Michel",
-   "Karl",
-   "Bremer Ritter"
+   "Wie heißt der Clown von McDonald's?",
+   "Ronald",
+   "Donald",
+   "Bozo",
+   "Krusty"
   ],
   [
-   "Wer schrieb das Märchen der Bremer Stadtmusikanten auf?",
-   "Brüder Grimm",
-   "Hans Christian Andersen",
-   "Wilhelm Busch",
-   "Theodor Storm"
+   "In welcher Stadt soll die Currywurst erfunden worden sein?",
+   "Berlin",
+   "Hamburg",
+   "Köln",
+   "Bochum"
   ],
   [
-   "Wie heißt die Hamburger Hauptkirche St. Michaelis im Volksmund?",
-   "Michel",
-   "Mike",
-   "Micha",
-   "Turmi"
+   "Wofür steht der Name „Haribo“?",
+   "Hans Riegel Bonn",
+   "Harald Ribbeck Bochum",
+   "Hamburger Riesen-Bonbons",
+   "Hans Ritter Bremen"
   ],
   [
-   "Wie viele Ostfriesische Inseln sind bewohnt?",
+   "Welche Zutat steht bei Nutella an erster Stelle der Zutatenliste?",
+   "Zucker",
+   "Haselnüsse",
+   "Kakao",
+   "Milch"
+  ],
+  [
+   "Welche Schokoladenmarke hat eine lila Kuh?",
+   "Milka",
+   "Ritter Sport",
+   "Lindt",
+   "Kinder"
+  ],
+  [
+   "Welche Chips kommen in einer Röhre?",
+   "Pringles",
+   "Funny-frisch",
+   "Lay's",
+   "Chio"
+  ],
+  [
+   "Was liegt auf einer Pizza Hawaii?",
+   "Schinken und Ananas",
+   "Thunfisch und Zwiebeln",
+   "Salami und Peperoni",
+   "Spinat und Ei"
+  ],
+  [
+   "Wie heißt der Burger mit drei Brötchenteilen bei McDonald's?",
+   "Big Mac",
+   "Hamburger Royal",
+   "McRib",
+   "Big Tasty"
+  ],
+  [
+   "Aus welchem Land kommt die Kette Burger King?",
+   "USA",
+   "Großbritannien",
+   "Kanada",
+   "Australien"
+  ],
+  [
+   "Wie viele Finger hat ein klassischer KitKat-Riegel?",
+   "4",
+   "2",
+   "3",
+   "6"
+  ],
+  [
+   "Was ist die Hauptzutat von Falafel?",
+   "Kichererbsen",
+   "Kartoffeln",
+   "Linsen",
+   "Reis"
+  ]
+ ],
+ "Filme & Serien": [
+  [
+   "Wie heißt das Café in „Friends“?",
+   "Central Perk",
+   "Monk's Café",
+   "Luke's Diner",
+   "MacLaren's"
+  ],
+  [
+   "Welchen Decknamen nutzt Walter White in „Breaking Bad“?",
+   "Heisenberg",
+   "Einstein",
+   "Tesla",
+   "Newton"
+  ],
+  [
+   "In welcher Serie gibt es die Schattenwelt „Upside Down“?",
+   "Stranger Things",
+   "Dark",
+   "The Witcher",
+   "Wednesday"
+  ],
+  [
+   "Wie heißt der Hai in „Findet Nemo“, der keine Fische mehr frisst?",
+   "Bruce",
+   "Jaws",
+   "Chomp",
+   "Finn"
+  ],
+  [
+   "Wer spielt Iron Man im Marvel-Universum?",
+   "Robert Downey Jr.",
+   "Chris Evans",
+   "Chris Hemsworth",
+   "Mark Ruffalo"
+  ],
+  [
+   "Aus welchem Land kommt die Serie „Squid Game“?",
+   "Südkorea",
+   "Japan",
+   "China",
+   "Thailand"
+  ],
+  [
+   "Wie heißt Sheldons Mitbewohner in „The Big Bang Theory“?",
+   "Leonard",
+   "Howard",
+   "Raj",
+   "Stuart"
+  ],
+  [
+   "Wie heißt die Hauptstadt der Sieben Königslande in „Game of Thrones“?",
+   "Königsmund",
+   "Winterfell",
+   "Braavos",
+   "Rosengarten"
+  ],
+  [
+   "Was ruft Homer Simpson, wenn etwas schiefgeht?",
+   "D'oh!",
+   "Ay caramba!",
+   "Cowabunga!",
+   "Yabba Dabba Doo!"
+  ],
+  [
+   "Welche Pille schluckt Neo in „Matrix“?",
+   "Die rote",
+   "Die blaue",
+   "Die grüne",
+   "Die gelbe"
+  ],
+  [
+   "Wie viele Bände hat die Harry-Potter-Hauptreihe?",
    "7",
    "5",
-   "9",
+   "6",
+   "8"
+  ],
+  [
+   "In welcher Serie arbeiten alle bei der Papierfirma Dunder Mifflin?",
+   "The Office",
+   "Stromberg",
+   "Parks and Recreation",
+   "How I Met Your Mother"
+  ]
+ ],
+ "Saufspiele": [
+  [
+   "Wie viele Becher stehen beim klassischen Beer Pong pro Seite?",
+   "10",
+   "6",
+   "8",
    "12"
   ],
   [
-   "Welches Getränk ist typisch ostfriesisch?",
-   "Tee",
-   "Kaffee",
-   "Kakao",
-   "Apfelschorle"
+   "Was muss man beim Flunkyball mit dem Ball treffen?",
+   "Eine Flasche in der Mitte",
+   "Den Becher des Gegners",
+   "Den Kopf des Gegners",
+   "Eine Bierkiste"
   ],
   [
-   "Wie grüßt man im Norden zu jeder Tageszeit?",
-   "Moin",
-   "Servus",
-   "Grüß Gott",
-   "Tach"
+   "Bei welchem Kartenspiel muss der Verlierer am Ende „durch den Bus“?",
+   "Busfahrer",
+   "Mäxchen",
+   "Arschloch",
+   "Kings Cup"
   ],
   [
-   "Wie heißt das alte Bremer Viertel mit den engen Gassen?",
-   "Schnoor",
-   "Viertel",
-   "Vegesack",
-   "Findorff"
+   "Bei welchem Würfelspiel ist die 21 der höchste Wurf?",
+   "Mäxchen",
+   "Kniffel",
+   "Schocken",
+   "Chicago"
   ],
   [
-   "Welcher Fluss mündet bei Bremerhaven in die Nordsee?",
-   "Weser",
-   "Elbe",
-   "Ems",
-   "Jade"
+   "Wie viele Augen hat ein normaler Würfel insgesamt?",
+   "21",
+   "18",
+   "24",
+   "36"
   ],
   [
-   "Welche Bremer Biermarke hat einen Schlüssel im Logo?",
-   "Beck's",
-   "Jever",
-   "Holsten",
-   "Flensburger"
+   "Was passiert beim „Wasserfall“?",
+   "Alle trinken nacheinander und hören erst nach dem Vordermann auf",
+   "Alle exen gleichzeitig",
+   "Einer trinkt, bis der Becher leer ist",
+   "Man trinkt nur Wasser"
   ],
   [
-   "Was ist ein „Klabautermann“?",
-   "Ein Schiffskobold",
-   "Ein Fischgericht",
-   "Ein Hafenkran",
-   "Ein Tanz"
+   "Woraus trinkt man beim „Stiefeltrinken“?",
+   "Aus einem Glasstiefel",
+   "Aus einem Gummistiefel",
+   "Aus einem Schuh",
+   "Aus einem Eimer"
   ],
   [
-   "Wie heißt die Bremer Gasse mit dem goldenen Lichtbringer am Eingang?",
-   "Böttcherstraße",
-   "Sögestraße",
-   "Obernstraße",
-   "Lange Straße"
+   "Wie heißt „Ich hab noch nie“ auf Englisch?",
+   "Never Have I Ever",
+   "I Never Did",
+   "Truth or Drink",
+   "Nope Never"
+  ],
+  [
+   "Was steht bei „Kings Cup“ in der Mitte des Kartenkreises?",
+   "Ein Becher",
+   "Eine Flasche",
+   "Ein Würfel",
+   "Eine Kerze"
+  ],
+  [
+   "Was bedeutet „exen“?",
+   "Das Glas in einem Zug leeren",
+   "Anstoßen",
+   "Nachschenken",
+   "Den Ex anrufen"
+  ],
+  [
+   "Welches Kartenspiel heißt in manchen Gegenden auch „Präsident“?",
+   "Arschloch",
+   "Busfahrer",
+   "Mau-Mau",
+   "Skat"
+  ],
+  [
+   "Was passiert beim Flaschendrehen mit der Person, auf die die Flasche zeigt?",
+   "Sie bekommt eine Aufgabe oder einen Kuss",
+   "Sie muss die Flasche austrinken",
+   "Sie scheidet aus",
+   "Sie darf zuerst trinken"
+  ]
+ ],
+ "Kater & Absturz": [
+  [
+   "Was hilft am zuverlässigsten gegen einen Kater?",
+   "Weniger trinken",
+   "Ein Konterbier",
+   "Rollmops",
+   "Kaffee"
+  ],
+  [
+   "Was ist ein „Konterbier“?",
+   "Ein Bier am Morgen gegen den Kater",
+   "Ein Bier für den Gegner",
+   "Ein alkoholfreies Bier",
+   "Das letzte Bier des Abends"
+  ],
+  [
+   "Was sagt die Forschung zu „Bier auf Wein, das lass sein“?",
+   "Die Reihenfolge ist egal, die Menge zählt",
+   "Stimmt genau",
+   "Wein auf Bier ist schlimmer",
+   "Nur Sekt macht Kater"
+  ],
+  [
+   "Warum muss man nach Alkohol so oft aufs Klo?",
+   "Alkohol bremst ein Hormon, das Wasser im Körper hält",
+   "Bier ist zu 100 Prozent Wasser",
+   "Die Blase schrumpft",
+   "Das ist reine Einbildung"
+  ],
+  [
+   "Wie viel Promille baut der Körper ungefähr pro Stunde ab?",
+   "0,1 bis 0,2",
+   "1 bis 2",
+   "0,5 bis 1",
+   "Gar nichts, nur Schlaf hilft"
+  ],
+  [
+   "Was bedeutet „Promille“?",
+   "Tausendstel",
+   "Hundertstel",
+   "Zehntel",
+   "Millionstel"
+  ],
+  [
+   "Was ist ein „Filmriss“?",
+   "Eine Gedächtnislücke",
+   "Ein kaputter Fernseher",
+   "Ein langweiliger Abend",
+   "Ein Streit mit Freunden"
+  ],
+  [
+   "Welcher Fisch ist im Norden der Klassiker beim Katerfrühstück?",
+   "Rollmops",
+   "Lachs",
+   "Thunfisch",
+   "Forelle"
+  ],
+  [
+   "Wie heißt der Alkohol, der in Bier, Wein und Schnaps steckt?",
+   "Ethanol",
+   "Methanol",
+   "Glykol",
+   "Butanol"
+  ],
+  [
+   "Was ist eine „Schnapsleiche“?",
+   "Jemand, der betrunken eingeschlafen ist",
+   "Eine leere Flasche",
+   "Ein abgestandener Schnaps",
+   "Ein Kater am Morgen"
+  ],
+  [
+   "Was ist der „Walk of Shame“?",
+   "Der Heimweg am Morgen danach in den Klamotten vom Vorabend",
+   "Der Weg zur Toilette auf einer Party",
+   "Ein Spaziergang gegen den Kater",
+   "Der Weg zur Bar, wenn man pleite ist"
+  ],
+  [
+   "Was ist ein „Absacker“?",
+   "Der letzte Drink des Abends",
+   "Der erste Drink des Abends",
+   "Ein Sturz nach zu viel Alkohol",
+   "Ein Glas Wasser"
   ]
  ]
 };
