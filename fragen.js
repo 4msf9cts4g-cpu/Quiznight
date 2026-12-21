@@ -517,92 +517,6 @@ window.QN_FRAGEN = {
    "Pokémon"
   ]
  ],
- "Wer bin ich?": [
-  [
-   "Ich komme aus Österreich, war Mr. Universum und Gouverneur von Kalifornien.",
-   "Arnold Schwarzenegger",
-   "Sylvester Stallone",
-   "Christoph Waltz",
-   "Niki Lauda"
-  ],
-  [
-   "Ich schoss Deutschland 2014 im Finale zum WM-Titel.",
-   "Mario Götze",
-   "Thomas Müller",
-   "André Schürrle",
-   "Miroslav Klose"
-  ],
-  [
-   "Ich gewann mit 17 Jahren Wimbledon, das war 1985.",
-   "Boris Becker",
-   "Michael Stich",
-   "Steffi Graf",
-   "Roger Federer"
-  ],
-  [
-   "Ich komme aus Barbados und sang „Umbrella“.",
-   "Rihanna",
-   "Beyoncé",
-   "Shakira",
-   "Nicki Minaj"
-  ],
-  [
-   "Ich wurde siebenmal Formel-1-Weltmeister und komme aus Kerpen.",
-   "Michael Schumacher",
-   "Sebastian Vettel",
-   "Nico Rosberg",
-   "Ralf Schumacher"
-  ],
-  [
-   "Ich bin eine gelbe Comicfigur, arbeite im Atomkraftwerk und liebe Donuts.",
-   "Homer Simpson",
-   "Peter Griffin",
-   "SpongeBob",
-   "Fred Feuerstein"
-  ],
-  [
-   "Ich habe „Schlag den Raab“ erfunden und moderierte „TV total“.",
-   "Stefan Raab",
-   "Elton",
-   "Oliver Pocher",
-   "Joko Winterscheidt"
-  ],
-  [
-   "Ich gewann 2010 den Eurovision Song Contest für Deutschland.",
-   "Lena",
-   "Nicole",
-   "Sarah Connor",
-   "Michelle"
-  ],
-  [
-   "Ich bin Torwart, wurde 2014 Weltmeister und werde „Manu“ genannt.",
-   "Manuel Neuer",
-   "Oliver Kahn",
-   "Marc-André ter Stegen",
-   "Jens Lehmann"
-  ],
-  [
-   "Ich war die erste Bundeskanzlerin Deutschlands.",
-   "Angela Merkel",
-   "Ursula von der Leyen",
-   "Annalena Baerbock",
-   "Andrea Nahles"
-  ],
-  [
-   "Ich moderierte jahrzehntelang „Wetten, dass..?“ und trage gern schrille Outfits.",
-   "Thomas Gottschalk",
-   "Frank Elstner",
-   "Markus Lanz",
-   "Michelle Hunziker"
-  ],
-  [
-   "Ich bin ein Zauberer mit Blitznarbe auf der Stirn.",
-   "Harry Potter",
-   "Gandalf",
-   "Merlin",
-   "Doctor Strange"
-  ]
- ],
  "Silvester weltweit": [
   [
    "Was isst man in Spanien zu den zwölf Glockenschlägen?",
@@ -687,92 +601,6 @@ window.QN_FRAGEN = {
    "Ihren 80.",
    "Ihren 100.",
    "Ihren 75."
-  ]
- ],
- "Fast Food & Snacks": [
-  [
-   "Wofür steht „KFC“?",
-   "Kentucky Fried Chicken",
-   "King's Fried Chicken",
-   "Kansas Fast Chicken",
-   "Kentucky Food Company"
-  ],
-  [
-   "Wie heißt der Clown von McDonald's?",
-   "Ronald",
-   "Donald",
-   "Bozo",
-   "Krusty"
-  ],
-  [
-   "In welcher Stadt soll die Currywurst erfunden worden sein?",
-   "Berlin",
-   "Hamburg",
-   "Köln",
-   "Bochum"
-  ],
-  [
-   "Wofür steht der Name „Haribo“?",
-   "Hans Riegel Bonn",
-   "Harald Ribbeck Bochum",
-   "Hamburger Riesen-Bonbons",
-   "Hans Ritter Bremen"
-  ],
-  [
-   "Welche Zutat steht bei Nutella an erster Stelle der Zutatenliste?",
-   "Zucker",
-   "Haselnüsse",
-   "Kakao",
-   "Milch"
-  ],
-  [
-   "Welche Schokoladenmarke hat eine lila Kuh?",
-   "Milka",
-   "Ritter Sport",
-   "Lindt",
-   "Kinder"
-  ],
-  [
-   "Welche Chips kommen in einer Röhre?",
-   "Pringles",
-   "Funny-frisch",
-   "Lay's",
-   "Chio"
-  ],
-  [
-   "Was liegt auf einer Pizza Hawaii?",
-   "Schinken und Ananas",
-   "Thunfisch und Zwiebeln",
-   "Salami und Peperoni",
-   "Spinat und Ei"
-  ],
-  [
-   "Wie heißt der Burger mit drei Brötchenteilen bei McDonald's?",
-   "Big Mac",
-   "Hamburger Royal",
-   "McRib",
-   "Big Tasty"
-  ],
-  [
-   "Aus welchem Land kommt die Kette Burger King?",
-   "USA",
-   "Großbritannien",
-   "Kanada",
-   "Australien"
-  ],
-  [
-   "Wie viele Finger hat ein klassischer KitKat-Riegel?",
-   "4",
-   "2",
-   "3",
-   "6"
-  ],
-  [
-   "Was ist die Hauptzutat von Falafel?",
-   "Kichererbsen",
-   "Kartoffeln",
-   "Linsen",
-   "Reis"
   ]
  ],
  "Filme & Serien": [
@@ -1031,6 +859,264 @@ window.QN_FRAGEN = {
    "Der erste Drink des Abends",
    "Ein Sturz nach zu viel Alkohol",
    "Ein Glas Wasser"
+  ]
+ ],
+ "Fangfragen": [
+  [
+   "Wie viele Tiere jeder Art nahm Moses mit auf die Arche?",
+   "Keine, das war Noah",
+   "Zwei",
+   "Sieben",
+   "Eins"
+  ],
+  [
+   "Ein Hahn legt ein Ei genau auf die Dachspitze. Wohin rollt es?",
+   "Hähne legen keine Eier",
+   "Nach links",
+   "Nach rechts",
+   "Es bleibt liegen"
+  ],
+  [
+   "Wie viele Monate haben 28 Tage?",
+   "Alle 12",
+   "Einer",
+   "Zwei",
+   "Vier"
+  ],
+  [
+   "Was ist schwerer: ein Kilo Federn oder ein Kilo Blei?",
+   "Beide gleich",
+   "Blei",
+   "Federn",
+   "Kommt aufs Wetter an"
+  ],
+  [
+   "Du überholst beim Rennen den Zweiten. Welcher Platz bist du jetzt?",
+   "Zweiter",
+   "Erster",
+   "Dritter",
+   "Letzter"
+  ],
+  [
+   "Marias Vater hat fünf Töchter: Lala, Lele, Lili und Lolo. Wie heißt die fünfte?",
+   "Maria",
+   "Lulu",
+   "Lala",
+   "Lily"
+  ],
+  [
+   "Wie oft kann man 10 von 100 abziehen?",
+   "Einmal, danach sind es 90",
+   "Zehnmal",
+   "Neunmal",
+   "Elfmal"
+  ],
+  [
+   "Ein Flugzeug stürzt genau auf der deutsch-österreichischen Grenze ab. Wo werden die Überlebenden begraben?",
+   "Gar nicht, sie leben ja",
+   "In Deutschland",
+   "In Österreich",
+   "Auf der Grenze"
+  ],
+  [
+   "Was gehört dir, wird aber von anderen viel öfter benutzt?",
+   "Dein Name",
+   "Dein Handy",
+   "Dein Auto",
+   "Dein Bett"
+  ],
+  [
+   "Was wird nasser, je mehr es trocknet?",
+   "Ein Handtuch",
+   "Ein Schwamm",
+   "Eine Wolke",
+   "Ein Fisch"
+  ],
+  [
+   "Welches Wort schreibt man immer falsch?",
+   "Falsch",
+   "Rhythmus",
+   "Portemonnaie",
+   "Silvester"
+  ],
+  [
+   "Ein Bauer hat 17 Schafe. Alle bis auf 9 sterben. Wie viele bleiben übrig?",
+   "9",
+   "8",
+   "17",
+   "0"
+  ]
+ ],
+ "Flachwitze": [
+  [
+   "Was ist grün und klopft an die Tür?",
+   "Ein Klopfsalat",
+   "Ein Frosch mit Hammer",
+   "Ein Gurkenpaket",
+   "Ein grüner Postbote"
+  ],
+  [
+   "Was ist orange und läuft durch den Wald?",
+   "Eine Wanderine",
+   "Ein Fuchs mit Rucksack",
+   "Ein Kürbis auf Reisen",
+   "Eine Möhre"
+  ],
+  [
+   "Was sitzt auf einem Baum und winkt?",
+   "Ein Huhu",
+   "Ein Affe",
+   "Eine Eule",
+   "Ein Specht"
+  ],
+  [
+   "Was ist rot und schlecht für die Zähne?",
+   "Ein Ziegelstein",
+   "Ketchup",
+   "Rotwein",
+   "Eine Erdbeere"
+  ],
+  [
+   "Was macht ein Pirat am Computer?",
+   "Er drückt die Enter-Taste",
+   "Er kapert Daten",
+   "Er sucht Schätze",
+   "Er segelt im Netz"
+  ],
+  [
+   "Was ist braun, klebrig und läuft durch die Wüste?",
+   "Ein Karamel",
+   "Ein Lebkuchen",
+   "Schokolade",
+   "Ein Kamel im Sirup"
+  ],
+  [
+   "Warum können Seeräuber keinen Kreis berechnen?",
+   "Weil sie Pi raten",
+   "Weil sie keinen Zirkel haben",
+   "Weil das Schiff schaukelt",
+   "Weil sie Augenklappen tragen"
+  ],
+  [
+   "Was liegt am Strand und spricht undeutlich?",
+   "Eine Nuschel",
+   "Ein Papagei",
+   "Ein Krebs",
+   "Ein Bademeister"
+  ],
+  [
+   "Was ist weiß und springt durch den Wald?",
+   "Ein Jumpignon",
+   "Ein Schneehase",
+   "Ein Pilz auf dem Trampolin",
+   "Ein Gespenst"
+  ],
+  [
+   "Wie nennt man einen Bumerang, der nicht zurückkommt?",
+   "Stock",
+   "Bumerung",
+   "Fehlwurf",
+   "Wurfholz"
+  ],
+  [
+   "Was ist ein Keks unter einem Baum?",
+   "Ein schattiges Plätzchen",
+   "Ein Waldkeks",
+   "Ein Baumkuchen",
+   "Ein Krümel"
+  ],
+  [
+   "Was ist gelb und kann nicht schwimmen?",
+   "Ein Bagger",
+   "Eine Banane",
+   "Eine Zitrone",
+   "Ein Kanarienvogel"
+  ]
+ ],
+ "Kneipen-Latein": [
+  [
+   "Was bekommt man, wenn man „einen Kurzen“ bestellt?",
+   "Einen Schnaps",
+   "Ein kleines Bier",
+   "Einen Espresso",
+   "Eine kleine Cola"
+  ],
+  [
+   "Was heißt „eine Runde schmeißen“?",
+   "Allen am Tisch ein Getränk ausgeben",
+   "Gläser zerbrechen",
+   "Eine Runde tanzen",
+   "Die Kneipe verlassen"
+  ],
+  [
+   "Was bedeutet „auf den Deckel“?",
+   "Es wird später bezahlt",
+   "Gratis",
+   "Auf dem Tisch abstellen",
+   "Leer getrunken"
+  ],
+  [
+   "Was ist ein „Herrengedeck“ im Norden meistens?",
+   "Bier und Korn",
+   "Sekt und Bier",
+   "Wein und Wasser",
+   "Kaffee und Cognac"
+  ],
+  [
+   "Was macht man beim „Stößchen“?",
+   "Anstoßen",
+   "Exen",
+   "Tanzen",
+   "Bezahlen"
+  ],
+  [
+   "Wie heißt Alsterwasser in Süddeutschland?",
+   "Radler",
+   "Russ",
+   "Schorle",
+   "Diesel"
+  ],
+  [
+   "Was ist ein „Diesel“?",
+   "Bier mit Cola",
+   "Bier mit Fanta",
+   "Korn mit Cola",
+   "Wein mit Cola"
+  ],
+  [
+   "Was ist ein „Mexikaner“ in Hamburger Kneipen?",
+   "Ein scharfer Schnaps mit Tomatensaft",
+   "Ein Tequila mit Salz",
+   "Ein Burrito",
+   "Ein Bier mit Limette"
+  ],
+  [
+   "Was bedeutet „Last Order“?",
+   "Die letzte Bestellung vor Schluss",
+   "Die teuerste Bestellung",
+   "Die erste Runde",
+   "Die Rechnung"
+  ],
+  [
+   "Was macht der Wirt traditionell auf dem Bierdeckel?",
+   "Einen Strich pro Getränk",
+   "Seine Telefonnummer",
+   "Ein Smiley",
+   "Den Preis in Euro"
+  ],
+  [
+   "Was ist ein „Pfiff“ Bier in Bayern und Österreich?",
+   "Ein ganz kleines Glas Bier",
+   "Ein Liter Bier",
+   "Ein Schnaps zum Bier",
+   "Ein alkoholfreies Bier"
+  ],
+  [
+   "Was ist eine „Molle“ in Berlin?",
+   "Ein Glas Bier",
+   "Ein Schnaps",
+   "Eine Bockwurst",
+   "Ein Kneipenwirt"
   ]
  ]
 };
